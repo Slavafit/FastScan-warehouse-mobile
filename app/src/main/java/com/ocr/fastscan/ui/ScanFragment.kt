@@ -565,6 +565,9 @@ class ScanFragment : BaseFragment() {
         senderManager.submitOrder(req,
             onSuccess = success@{
                 val activeBinding = _binding ?: return@success
+                if ((req.length ?: 0) > 0 && (req.width ?: 0) > 0 && (req.height ?: 0) > 0) {
+                    firebaseManager.recordDimensionFormFilled()
+                }
                 viewLifecycleOwner.lifecycleScope.launch {
                     runCatching { firebaseManager.confirmOrderContent(req.trackingNumber) }
                 }
