@@ -71,6 +71,27 @@ class FirebaseManager(context: Context) {
             }
     }
 
+
+    fun recordDimensionFormFilled() {
+        val warehouseId = currentWarehouseId()
+        val day = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            timeZone = TimeZone.getTimeZone(WAREHOUSE_TIME_ZONE)
+        }.format(Date())
+        val updates = mapOf(
+            "warehouse_id" to warehouseId,
+            "date" to day,
+            "dimensions_filled" to FieldValue.increment(1),
+            "updated_at" to FieldValue.serverTimestamp()
+        )
+
+        warehouseDocument.collection("client_search_daily")
+            .document(day)
+            .set(updates, SetOptions.merge())
+            .addOnFailureListener { error ->
+                Log.w("FirebaseManager", "Dimension form statistics were not recorded", error)
+            }
+    }
+
     suspend fun verifyWarehouseAccess() {
         warehouseDocument.collection("order_contents")
             .limit(1)
