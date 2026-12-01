@@ -534,4 +534,9 @@
     <string name="demo_reports_secondary_detail">Заказы: 286\nКоробки: 48\nОбщий вес: 712,40 кг</string>
     <string name="demo_reports_action">Сформировать демо-отчёт</string>
     <string name="demo_reports_result">Демо-отчёт сформирован из локальных примеров.</string>
+    <string name="box_default_settings">📦 Размер коробки по умолчанию</string>
+        <string name="box_default_length_title">Длина коробки, см</string>
+        <string name="box_default_width_title">Ширина коробки, см</string>
+        <string name="box_default_height_title">Высота коробки, см</string>
+        <string name="box_default_dimensions_summary">Предзаполняет размеры при создании коробки</string>
 </resources>
