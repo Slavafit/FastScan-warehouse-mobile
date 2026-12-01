@@ -322,12 +322,9 @@ class SettingsFragment : PreferenceFragmentCompat() {
     }
 
     private fun restartApplicationSafely() {
-        val intent = requireActivity().intent
-        intent.addFlags(
-            Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                Intent.FLAG_ACTIVITY_NEW_TASK or
-                Intent.FLAG_ACTIVITY_CLEAR_TASK
-        )
+        val intent = Intent(requireContext(), MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
 
         requireActivity().finishAffinity()
         startActivity(intent)
