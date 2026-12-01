@@ -23,8 +23,16 @@ android {
         applicationId "com.slavafit.fastscan"
         minSdk 24
         targetSdk 36
-        versionCode 115
-        versionName "4.46"
+        versionCode 116
+        versionName "4.47"
+    }
+
+    bundle {
+        language {
+            // The app has an in-app language selector; ship every locale even
+            // when the device's system language is different.
+            enableSplit = false
+        }
     }
 
     buildFeatures {
