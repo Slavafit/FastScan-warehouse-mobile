@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import androidx.lifecycle.LifecycleOwner
+import androidx.preference.PreferenceManager
 import com.ocr.fastscan.databinding.DialogVolumeBinding
 import android.util.Log
 import android.widget.Toast
@@ -130,9 +131,14 @@ object DialogUtils {
             .setNegativeButton(R.string.cancel, null)
             .create()
 
-        dialogBinding.etLength.setText("70")
-        dialogBinding.etWidth.setText("45")
-        dialogBinding.etHeight.setText("50")
+        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+        val defaultLength = preferences.getString("box_default_length", "70")?.toIntOrNull()?.takeIf { it > 0 } ?: 70
+        val defaultWidth = preferences.getString("box_default_width", "45")?.toIntOrNull()?.takeIf { it > 0 } ?: 45
+        val defaultHeight = preferences.getString("box_default_height", "50")?.toIntOrNull()?.takeIf { it > 0 } ?: 50
+
+        dialogBinding.etLength.setText(defaultLength.toString())
+        dialogBinding.etWidth.setText(defaultWidth.toString())
+        dialogBinding.etHeight.setText(defaultHeight.toString())
 
         var isSubmitting = false
         dialog.setOnShowListener {
@@ -141,9 +147,9 @@ object DialogUtils {
             positiveButton?.setOnClickListener {
                 if (isSubmitting) return@setOnClickListener
 
-                val length = dialogBinding.etLength.text.toString().toIntOrNull() ?: 70
-                val width = dialogBinding.etWidth.text.toString().toIntOrNull() ?: 45
-                val height = dialogBinding.etHeight.text.toString().toIntOrNull() ?: 50
+                val length = dialogBinding.etLength.text.toString().toIntOrNull() ?: defaultLength
+                val width = dialogBinding.etWidth.text.toString().toIntOrNull() ?: defaultWidth
+                val height = dialogBinding.etHeight.text.toString().toIntOrNull() ?: defaultHeight
 
                 if (length <= 0 || width <= 0 || height <= 0) {
                     StatusToast.warning(context, R.string.dimensions_more_0)

@@ -507,4 +507,9 @@
     <string name="demo_reports_secondary_detail">Pedidos: 286\nCajas: 48\nPeso total: 712,40 kg</string>
     <string name="demo_reports_action">Generar informe de ejemplo</string>
     <string name="demo_reports_result">El informe de ejemplo se generó con datos locales.</string>
+    <string name="box_default_settings">📦 Dimensiones predeterminadas de la caja</string>
+        <string name="box_default_length_title">Longitud predeterminada de la caja, cm</string>
+        <string name="box_default_width_title">Anchura predeterminada de la caja, cm</string>
+        <string name="box_default_height_title">Altura predeterminada de la caja, cm</string>
+        <string name="box_default_dimensions_summary">Se rellenan al crear una caja</string>
 </resources>

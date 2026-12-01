@@ -38,6 +38,18 @@ class SettingsFragment : PreferenceFragmentCompat() {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.settings, rootKey)
 
+        listOf("box_default_length", "box_default_width", "box_default_height").forEach { key ->
+            findPreference<EditTextPreference>(key)?.setOnPreferenceChangeListener { _, newValue ->
+                val dimension = newValue.toString().toIntOrNull()
+                if (dimension == null || dimension <= 0) {
+                    StatusToast.warning(requireContext(), R.string.dimensions_more_0)
+                    false
+                } else {
+                    true
+                }
+            }
+        }
+
         findPreference<ListPreference>("language")?.setOnPreferenceChangeListener { _, newValue ->
             LanguageHelper.saveLanguage(requireContext(), newValue as String)
             restartApplicationSafely()

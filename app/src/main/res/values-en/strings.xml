@@ -518,4 +518,9 @@
     <string name="demo_reports_secondary_detail">Orders: 286\nBoxes: 48\nTotal weight: 712.40 kg</string>
     <string name="demo_reports_action">Generate sample report</string>
     <string name="demo_reports_result">The sample report was generated from local example data.</string>
+    <string name="box_default_settings">📦 Default box dimensions</string>
+        <string name="box_default_length_title">Default box length, cm</string>
+        <string name="box_default_width_title">Default box width, cm</string>
+        <string name="box_default_height_title">Default box height, cm</string>
+        <string name="box_default_dimensions_summary">Prefilled when creating a box</string>
 </resources>

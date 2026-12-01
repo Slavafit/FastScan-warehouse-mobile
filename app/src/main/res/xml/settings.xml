@@ -78,6 +78,31 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory app:title="@string/box_default_settings">
+
+        <EditTextPreference
+            app:key="box_default_length"
+            app:title="@string/box_default_length_title"
+            app:summary="@string/box_default_dimensions_summary"
+            app:defaultValue="70"
+            android:inputType="number" />
+
+        <EditTextPreference
+            app:key="box_default_width"
+            app:title="@string/box_default_width_title"
+            app:summary="@string/box_default_dimensions_summary"
+            app:defaultValue="45"
+            android:inputType="number" />
+
+        <EditTextPreference
+            app:key="box_default_height"
+            app:title="@string/box_default_height_title"
+            app:summary="@string/box_default_dimensions_summary"
+            app:defaultValue="50"
+            android:inputType="number" />
+
+    </PreferenceCategory>
+
     <PreferenceCategory app:title="@string/printer_settings">
 
         <EditTextPreference
