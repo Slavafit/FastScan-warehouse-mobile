@@ -5,6 +5,7 @@ import android.util.Base64
 import android.util.Log
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.SetOptions
 import com.ocr.fastscan.data.model.BoxEntry
 import com.ocr.fastscan.data.model.BoxInventoryReport
@@ -32,6 +33,8 @@ class FirebaseManager(context: Context) {
     private val db = FirebaseFirestore.getInstance()
     private val preferences = androidx.preference.PreferenceManager
         .getDefaultSharedPreferences(context.applicationContext)
+    private var productCatalogCache: List<ProductCatalogItem>? = null
+    private var productCatalogCacheExpiresAtMs = 0L
 
     private val warehouseDocument
         get() = db.collection("warehouses").document(currentWarehouseId())
@@ -109,7 +112,10 @@ class FirebaseManager(context: Context) {
         val shipmentReference = shipmentsCollection.document(shipment.trackingNumber)
         db.runTransaction { transaction ->
             val existing = transaction.get(shipmentReference)
-            val previousWeight = if (existing.exists()) existing.getDouble("weight") ?: 0.0 else null
+            val aggregatePending = existing.getBoolean("aggregatePending") == true
+            val previousWeight = if (existing.exists() && !aggregatePending) {
+                existing.getDouble("weight") ?: 0.0
+            } else null
             val existingCreatedAt = existing.getTimestamp("createdAt")
             val day = existing.getString("dateString")
                 ?: ShipmentDailyAggregation.day((existingCreatedAt ?: shipment.createdAt).toDate())
@@ -148,8 +154,40 @@ class FirebaseManager(context: Context) {
                 onSuccess()
             }
             .addOnFailureListener { e ->
-                Log.e("FirebaseManager", "Error saving data", e)
-                onFailure(e)
+                if (e is FirebaseFirestoreException &&
+                    e.code == FirebaseFirestoreException.Code.RESOURCE_EXHAUSTED
+                ) {
+                    val day = ShipmentDailyAggregation.day(shipment.createdAt.toDate())
+                    Log.w(
+                        "FirebaseManager",
+                        "Firestore quota reached; retrying shipment write without daily aggregation",
+                        e
+                    )
+                    shipmentReference.set(
+                        mapOf(
+                            "trackingNumber" to shipment.trackingNumber,
+                            "clientCode" to shipment.clientCode,
+                            "clientName" to shipment.clientName,
+                            "weight" to shipment.weight.coerceAtLeast(0.0),
+                            "withBox" to shipment.withBox,
+                            "createdAt" to shipment.createdAt,
+                            "dateString" to day,
+                            "aggregatePending" to true
+                        )
+                    ).addOnSuccessListener {
+                        Log.w(
+                            "FirebaseManager",
+                            "Shipment saved; daily aggregate will be reconciled on the next successful update"
+                        )
+                        onSuccess()
+                    }.addOnFailureListener { fallbackError ->
+                        Log.e("FirebaseManager", "Write-only shipment fallback failed", fallbackError)
+                        onFailure(fallbackError)
+                    }
+                } else {
+                    Log.e("FirebaseManager", "Error saving data", e)
+                    onFailure(e)
+                }
             }
     }
 
@@ -283,8 +321,14 @@ class FirebaseManager(context: Context) {
     }
 
     suspend fun getProductCatalog(): List<ProductCatalogItem> {
+        val now = System.currentTimeMillis()
+        productCatalogCache?.let { cached ->
+            if (now < productCatalogCacheExpiresAtMs) return cached
+        }
+
         return try {
-            warehouseDocument.collection("product_catalog")
+            val catalog = warehouseDocument.collection("product_catalog")
+                .whereEqualTo("custom", true)
                 .get()
                 .await()
                 .toObjects(ProductCatalogItem::class.java)
@@ -295,8 +339,13 @@ class FirebaseManager(context: Context) {
                         ProductCatalogItem::sortOrder
                     )
                 )
+            productCatalogCache = catalog
+            productCatalogCacheExpiresAtMs = now + PRODUCT_CATALOG_CACHE_TTL_MS
+            catalog
         } catch (e: Exception) {
             Log.e("FirebaseManager", "Failed to load product catalog", e)
+            productCatalogCache = emptyList()
+            productCatalogCacheExpiresAtMs = now + PRODUCT_CATALOG_CACHE_TTL_MS
             emptyList()
         }
     }
@@ -307,6 +356,11 @@ class FirebaseManager(context: Context) {
             .document(safeDocumentId(item.id))
             .set(item, SetOptions.merge())
             .await()
+        productCatalogCache?.let { cached ->
+            productCatalogCache = (cached.filterNot { it.id == item.id } + item)
+                .sortedWith(compareBy(ProductCatalogItem::categoryId, ProductCatalogItem::sortOrder))
+            productCatalogCacheExpiresAtMs = System.currentTimeMillis() + PRODUCT_CATALOG_CACHE_TTL_MS
+        }
     }
 
     suspend fun seedProductCatalog(items: List<ProductCatalogItem>) {
@@ -318,20 +372,6 @@ class FirebaseManager(context: Context) {
             batch.set(reference, item, SetOptions.merge())
         }
         batch.commit().await()
-    }
-
-    suspend fun getOrderContent(tracking: String): OrderContent? {
-        if (tracking.isBlank()) return null
-        return try {
-            warehouseDocument.collection("order_contents")
-                .document(safeDocumentId(normalizeTracking(tracking)))
-                .get()
-                .await()
-                .toObject<OrderContent>()
-        } catch (e: Exception) {
-            Log.e("FirebaseManager", "Failed to load contents for $tracking", e)
-            null
-        }
     }
 
     suspend fun getOrderContents(trackings: Collection<String>): Map<String, OrderContent> {
@@ -422,6 +462,7 @@ class FirebaseManager(context: Context) {
         const val PREF_WAREHOUSE_ID = "firebase_warehouse_id"
         const val DEFAULT_WAREHOUSE_ID = "es-main"
         private const val WAREHOUSE_TIME_ZONE = "Europe/Madrid"
+        private const val PRODUCT_CATALOG_CACHE_TTL_MS = 5 * 60 * 1000L
         private const val FIRESTORE_BATCH_LIMIT = 450
 
         fun normalizeTracking(value: String): String = value.trim().uppercase(Locale.ROOT)
