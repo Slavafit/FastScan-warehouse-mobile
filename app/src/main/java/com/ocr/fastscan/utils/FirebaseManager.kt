@@ -374,20 +374,6 @@ class FirebaseManager(context: Context) {
         batch.commit().await()
     }
 
-    suspend fun getOrderContent(tracking: String): OrderContent? {
-        if (tracking.isBlank()) return null
-        return try {
-            warehouseDocument.collection("order_contents")
-                .document(safeDocumentId(normalizeTracking(tracking)))
-                .get()
-                .await()
-                .toObject<OrderContent>()
-        } catch (e: Exception) {
-            Log.e("FirebaseManager", "Failed to load contents for $tracking", e)
-            null
-        }
-    }
-
     suspend fun getOrderContents(trackings: Collection<String>): Map<String, OrderContent> {
         val normalizedTrackings = trackings
             .asSequence()
@@ -476,7 +462,7 @@ class FirebaseManager(context: Context) {
         const val PREF_WAREHOUSE_ID = "firebase_warehouse_id"
         const val DEFAULT_WAREHOUSE_ID = "es-main"
         private const val WAREHOUSE_TIME_ZONE = "Europe/Madrid"
-        private const val PRODUCT_CATALOG_CACHE_TTL_MS = 60 * 60 * 1000L
+        private const val PRODUCT_CATALOG_CACHE_TTL_MS = 5 * 60 * 1000L
         private const val FIRESTORE_BATCH_LIMIT = 450
 
         fun normalizeTracking(value: String): String = value.trim().uppercase(Locale.ROOT)
