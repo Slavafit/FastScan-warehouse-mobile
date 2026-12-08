@@ -456,6 +456,38 @@ class PartyDetailFragment : BaseFragment() {
         }
     }
 
+    private suspend fun loadOrdersForBox(box: BoxInPartial): Pair<BoxInPartial, List<OrderDetails>> {
+        var lastError: Exception? = null
+        for (attempt in 1..3) {
+            val response = try {
+                apiService.getOrderDetailsBox(box.tracking_code)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                lastError = e
+                null
+            }
+
+            if (response != null) {
+                if (response.isSuccessful) return box to response.body().orEmpty()
+                val error = IllegalStateException(
+                    "HTTP ${response.code()} while loading box ${box.tracking_code}"
+                )
+                if (response.code() != 408 && response.code() != 429 && response.code() < 500) {
+                    throw error
+                }
+                lastError = error
+            }
+
+            if (attempt < 3) delay(500L * attempt)
+        }
+
+        throw IllegalStateException(
+            "Failed to load box ${box.tracking_code} after 3 attempts",
+            lastError
+        )
+    }
+
     private fun showFinishPartyDialog() {
         if (isFinishing) return
         prepareInventoryReports()
@@ -476,13 +508,7 @@ class PartyDetailFragment : BaseFragment() {
                 currentBoxes = boxes
                 val ordersByBox = boxes.chunked(4).flatMap { chunk ->
                     chunk.map { box ->
-                        async {
-                            val response = apiService.getOrderDetailsBox(box.tracking_code)
-                            if (!response.isSuccessful) {
-                                throw IllegalStateException("Failed to load box ${box.tracking_code}")
-                            }
-                            box to response.body().orEmpty()
-                        }
+                        async { loadOrdersForBox(box) }
                     }.awaitAll()
                 }.toMap()
                 val allTrackings = ordersByBox.values
@@ -520,7 +546,10 @@ class PartyDetailFragment : BaseFragment() {
                 throw e
             } catch (e: Exception) {
                 Log.e("PartyDetail", "Failed to prepare box inventories", e)
-                showErrorToast(R.string.report_load_error)
+                showErrorToast(
+                    getString(R.string.report_load_error) + ": " +
+                        (e.message ?: e.javaClass.simpleName)
+                )
                 soundManager.playError()
             } finally {
                 _binding?.progressBar?.visibility = View.GONE
