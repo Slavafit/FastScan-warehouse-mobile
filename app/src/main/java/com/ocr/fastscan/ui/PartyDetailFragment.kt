@@ -1,6 +1,7 @@
 package com.ocr.fastscan.ui
 
 import android.app.AlertDialog
+import android.content.ClipData
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -9,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.text.InputType
+import androidx.core.content.FileProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ocr.fastscan.R
 import com.ocr.fastscan.data.model.*
@@ -19,6 +21,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -419,11 +422,38 @@ class PartyDetailFragment : BaseFragment() {
             "$legacyReport\n\n\nBOX CONTENTS\n\n$inventoryText"
         }
 
-        val shareIntent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, text)
+        try {
+            val context = requireContext()
+            val safePartyName = displayPartyNumber
+                .replace(Regex("[^A-Za-z0-9._-]"), "_")
+                .take(40)
+                .ifBlank { "party" }
+            val reportDirectory = File(context.cacheDir, "party_reports")
+            if (!reportDirectory.exists() && !reportDirectory.mkdirs()) {
+                throw IllegalStateException("Could not create party report directory")
+            }
+            val reportFile = File(
+                reportDirectory,
+                "BOX_CONTENTS_${safePartyName}_${System.currentTimeMillis()}.txt"
+            )
+            reportFile.writeText(text, Charsets.UTF_8)
+            val reportUri = FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                reportFile
+            )
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, "BOX CONTENTS - $displayPartyNumber")
+                putExtra(Intent.EXTRA_STREAM, reportUri)
+                clipData = ClipData.newUri(context.contentResolver, reportFile.name, reportUri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(Intent.createChooser(shareIntent, getString(R.string.share_report)))
+        } catch (e: Exception) {
+            Log.e("PartyDetail", "Failed to share party inventory file", e)
+            showErrorToast(R.string.report_load_error)
         }
-        startActivity(Intent.createChooser(shareIntent, getString(R.string.share_report)))
     }
 
     private fun showFinishPartyDialog() {

@@ -3,9 +3,9 @@ package com.ocr.fastscan.utils
 import android.content.Context
 import android.util.Base64
 import android.util.Log
+import com.google.firebase.firestore.FieldPath
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.SetOptions
 import com.ocr.fastscan.data.model.BoxEntry
 import com.ocr.fastscan.data.model.BoxInventoryReport
@@ -14,9 +14,6 @@ import com.ocr.fastscan.data.model.OrderContent
 import com.ocr.fastscan.data.model.ProductCatalogItem
 import com.ocr.fastscan.data.model.SearchResult
 import kotlinx.coroutines.tasks.await
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import com.google.firebase.firestore.toObject
 import java.util.Date
 import java.util.Locale
@@ -33,8 +30,6 @@ class FirebaseManager(context: Context) {
     private val db = FirebaseFirestore.getInstance()
     private val preferences = androidx.preference.PreferenceManager
         .getDefaultSharedPreferences(context.applicationContext)
-    private var productCatalogCache: List<ProductCatalogItem>? = null
-    private var productCatalogCacheExpiresAtMs = 0L
 
     private val warehouseDocument
         get() = db.collection("warehouses").document(currentWarehouseId())
@@ -112,10 +107,7 @@ class FirebaseManager(context: Context) {
         val shipmentReference = shipmentsCollection.document(shipment.trackingNumber)
         db.runTransaction { transaction ->
             val existing = transaction.get(shipmentReference)
-            val aggregatePending = existing.getBoolean("aggregatePending") == true
-            val previousWeight = if (existing.exists() && !aggregatePending) {
-                existing.getDouble("weight") ?: 0.0
-            } else null
+            val previousWeight = if (existing.exists()) existing.getDouble("weight") ?: 0.0 else null
             val existingCreatedAt = existing.getTimestamp("createdAt")
             val day = existing.getString("dateString")
                 ?: ShipmentDailyAggregation.day((existingCreatedAt ?: shipment.createdAt).toDate())
@@ -154,40 +146,8 @@ class FirebaseManager(context: Context) {
                 onSuccess()
             }
             .addOnFailureListener { e ->
-                if (e is FirebaseFirestoreException &&
-                    e.code == FirebaseFirestoreException.Code.RESOURCE_EXHAUSTED
-                ) {
-                    val day = ShipmentDailyAggregation.day(shipment.createdAt.toDate())
-                    Log.w(
-                        "FirebaseManager",
-                        "Firestore quota reached; retrying shipment write without daily aggregation",
-                        e
-                    )
-                    shipmentReference.set(
-                        mapOf(
-                            "trackingNumber" to shipment.trackingNumber,
-                            "clientCode" to shipment.clientCode,
-                            "clientName" to shipment.clientName,
-                            "weight" to shipment.weight.coerceAtLeast(0.0),
-                            "withBox" to shipment.withBox,
-                            "createdAt" to shipment.createdAt,
-                            "dateString" to day,
-                            "aggregatePending" to true
-                        )
-                    ).addOnSuccessListener {
-                        Log.w(
-                            "FirebaseManager",
-                            "Shipment saved; daily aggregate will be reconciled on the next successful update"
-                        )
-                        onSuccess()
-                    }.addOnFailureListener { fallbackError ->
-                        Log.e("FirebaseManager", "Write-only shipment fallback failed", fallbackError)
-                        onFailure(fallbackError)
-                    }
-                } else {
-                    Log.e("FirebaseManager", "Error saving data", e)
-                    onFailure(e)
-                }
+                Log.e("FirebaseManager", "Error saving data", e)
+                onFailure(e)
             }
     }
 
@@ -321,14 +281,8 @@ class FirebaseManager(context: Context) {
     }
 
     suspend fun getProductCatalog(): List<ProductCatalogItem> {
-        val now = System.currentTimeMillis()
-        productCatalogCache?.let { cached ->
-            if (now < productCatalogCacheExpiresAtMs) return cached
-        }
-
         return try {
-            val catalog = warehouseDocument.collection("product_catalog")
-                .whereEqualTo("custom", true)
+            warehouseDocument.collection("product_catalog")
                 .get()
                 .await()
                 .toObjects(ProductCatalogItem::class.java)
@@ -339,13 +293,8 @@ class FirebaseManager(context: Context) {
                         ProductCatalogItem::sortOrder
                     )
                 )
-            productCatalogCache = catalog
-            productCatalogCacheExpiresAtMs = now + PRODUCT_CATALOG_CACHE_TTL_MS
-            catalog
         } catch (e: Exception) {
             Log.e("FirebaseManager", "Failed to load product catalog", e)
-            productCatalogCache = emptyList()
-            productCatalogCacheExpiresAtMs = now + PRODUCT_CATALOG_CACHE_TTL_MS
             emptyList()
         }
     }
@@ -356,11 +305,6 @@ class FirebaseManager(context: Context) {
             .document(safeDocumentId(item.id))
             .set(item, SetOptions.merge())
             .await()
-        productCatalogCache?.let { cached ->
-            productCatalogCache = (cached.filterNot { it.id == item.id } + item)
-                .sortedWith(compareBy(ProductCatalogItem::categoryId, ProductCatalogItem::sortOrder))
-            productCatalogCacheExpiresAtMs = System.currentTimeMillis() + PRODUCT_CATALOG_CACHE_TTL_MS
-        }
     }
 
     suspend fun seedProductCatalog(items: List<ProductCatalogItem>) {
@@ -374,47 +318,74 @@ class FirebaseManager(context: Context) {
         batch.commit().await()
     }
 
-    suspend fun getOrderContents(trackings: Collection<String>): Map<String, OrderContent> {
-        val normalizedTrackings = trackings
-            .asSequence()
-            .map(::normalizeTracking)
-            .filter(String::isNotBlank)
-            .distinct()
-            .toList()
-        val exactMatches = coroutineScope {
-            normalizedTrackings.map { tracking ->
-                async {
-                    tracking to warehouseDocument.collection("order_contents")
-                        .document(safeDocumentId(tracking))
-                        .get()
-                        .await()
-                        .toObject<OrderContent>()
-                }
-            }.awaitAll()
-                .mapNotNull { (requestedTracking, content) ->
-                    content?.let { requestedTracking to it }
-                }
-                .toMap()
+    suspend fun getOrderContent(tracking: String): OrderContent? {
+        if (tracking.isBlank()) return null
+        return try {
+            warehouseDocument.collection("order_contents")
+                .document(safeDocumentId(normalizeTracking(tracking)))
+                .get()
+                .await()
+                .toObject<OrderContent>()
+        } catch (e: Exception) {
+            Log.e("FirebaseManager", "Failed to load contents for $tracking", e)
+            null
         }
-        if (exactMatches.size == normalizedTrackings.size) return exactMatches
+    }
 
-        // Compatibility for contents saved by older builds with a differently
-        // formatted document ID or tracking value. This runs only when direct
-        // reads did not find every tracking from the box.
-        val missing = normalizedTrackings.filterNot(exactMatches::containsKey)
-        val legacyContents = warehouseDocument.collection("order_contents")
-            .get()
-            .await()
-            .toObjects(OrderContent::class.java)
-            .filter { it.tracking.isNotBlank() }
-            .groupBy { comparableTracking(it.tracking) }
-        return exactMatches.toMutableMap().apply {
-            missing.forEach { requestedTracking ->
-                legacyContents[comparableTracking(requestedTracking)]
-                    ?.maxByOrNull { it.updatedAt.seconds }
-                    ?.let { put(requestedTracking, it) }
+    suspend fun getOrderContents(trackings: Collection<String>): Map<String, OrderContent> {
+        val rawTrackings = trackings.asSequence()
+            .map(String::trim)
+            .filter(String::isNotBlank)
+            .toList()
+        val normalizedTrackings = rawTrackings.map(::normalizeTracking).distinct()
+        if (normalizedTrackings.isEmpty()) return emptyMap()
+
+        val rawByNormalized = rawTrackings.groupBy(::normalizeTracking)
+        val collection = warehouseDocument.collection("order_contents")
+        val trackingByDocumentId = normalizedTrackings.associateBy(::safeDocumentId)
+        val exactMatches = linkedMapOf<String, OrderContent>()
+
+        normalizedTrackings.chunked(FIRESTORE_QUERY_VALUE_LIMIT).forEach { chunk ->
+            val snapshot = collection
+                .whereIn(FieldPath.documentId(), chunk.map(::safeDocumentId))
+                .get()
+                .await()
+            snapshot.documents.forEach documentLoop@{ document ->
+                val tracking = trackingByDocumentId[document.id] ?: return@documentLoop
+                val content = document.toObject<OrderContent>() ?: return@documentLoop
+                exactMatches[tracking] = content
             }
         }
+
+        val missing = normalizedTrackings.filterNot(exactMatches::containsKey)
+        if (missing.isEmpty()) return exactMatches
+
+        val missingByComparable = missing.groupBy(::comparableTracking)
+        val legacyCandidates = missing.flatMap { requested ->
+            val aliases = rawByNormalized[requested].orEmpty() + requested + comparableTracking(requested)
+            aliases.flatMap { value ->
+                listOf(value.trim(), normalizeTracking(value), comparableTracking(value))
+            }
+        }.filter(String::isNotBlank).distinct()
+        val legacyMatches = linkedMapOf<String, OrderContent>()
+
+        legacyCandidates.chunked(FIRESTORE_QUERY_VALUE_LIMIT).forEach { chunk ->
+            val snapshot = collection.whereIn("tracking", chunk).get().await()
+            snapshot.documents.forEach documentLoop@{ document ->
+                val content = document.toObject<OrderContent>() ?: return@documentLoop
+                if (content.tracking.isBlank()) return@documentLoop
+                val comparable = comparableTracking(content.tracking)
+                val requestedTrackings = missingByComparable[comparable].orEmpty()
+                requestedTrackings.forEach { requested ->
+                    val previous = legacyMatches[requested]
+                    if (previous == null || content.updatedAt.seconds > previous.updatedAt.seconds) {
+                        legacyMatches[requested] = content
+                    }
+                }
+            }
+        }
+
+        return exactMatches + legacyMatches
     }
 
     suspend fun saveOrderContent(content: OrderContent) {
@@ -462,8 +433,8 @@ class FirebaseManager(context: Context) {
         const val PREF_WAREHOUSE_ID = "firebase_warehouse_id"
         const val DEFAULT_WAREHOUSE_ID = "es-main"
         private const val WAREHOUSE_TIME_ZONE = "Europe/Madrid"
-        private const val PRODUCT_CATALOG_CACHE_TTL_MS = 5 * 60 * 1000L
         private const val FIRESTORE_BATCH_LIMIT = 450
+        private const val FIRESTORE_QUERY_VALUE_LIMIT = 30
 
         fun normalizeTracking(value: String): String = value.trim().uppercase(Locale.ROOT)
 
