@@ -142,15 +142,22 @@ class OrderContentDialogFragment : DialogFragment() {
         setLoading(true)
         viewLifecycleOwner.lifecycleScope.launch {
             val manager = AppDependencies.firebaseManager
-            val customItems = manager.getProductCatalog()
+            val remoteCatalog = manager.getProductCatalog()
+            val defaultIds = ProductCatalog.defaultItems.mapTo(mutableSetOf(), ProductCatalogItem::id)
+            if (remoteCatalog.isEmpty() || defaultIds.any { id -> remoteCatalog.none { it.id == id } }) {
+                runCatching { manager.seedProductCatalog(ProductCatalog.defaultItems) }
+            }
+            val customItems = remoteCatalog
                 .filter(ProductCatalogItem::custom)
                 .map(::migrateCustomProductCategory)
                 .filter { it.categoryId in ProductCatalog.categoryIds }
             catalog = (ProductCatalog.defaultItems + customItems)
                 .distinctBy { it.id }
                 .sortedWith(compareBy(ProductCatalogItem::categoryId, ProductCatalogItem::sortOrder))
-            // Composition is intentionally not fetched by tracking during registration.
-            items.clear()
+            manager.getOrderContent(tracking)?.items?.let {
+                items.clear()
+                items.addAll(it.filter { entry -> entry.quantity > 0 })
+            }
             setLoading(false)
             showCategories()
         }

@@ -35,6 +35,8 @@ import com.ocr.fastscan.databinding.FragmentScanBinding
 import com.ocr.fastscan.utils.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 import com.ocr.fastscan.databinding.DialogSearchClientBinding
@@ -98,6 +100,7 @@ class ScanFragment : BaseFragment() {
     private var shouldAutoPrintGeneratedLabel = false
     private var scannedOrderNumber: String? = null
     private var isApplyingScannedTracking = false
+    private var contentCountJob: Job? = null
     private var contentItemCount: Int? = null
     private var contentWarningAnimator: ValueAnimator? = null
     private var defaultContentStrokeColor: ColorStateList? = null
@@ -256,9 +259,21 @@ class ScanFragment : BaseFragment() {
     }
 
     private fun scheduleContentCountUpdate() {
+        contentCountJob?.cancel()
         contentItemCount = null
-        _binding?.btnContent?.text = getString(R.string.order_content)
         updateContentWarning()
+        val track = _binding?.etTracking?.text?.toString()?.trim().orEmpty()
+        if (track.isBlank()) {
+            updateContentButton(0)
+            return
+        }
+        contentCountJob = viewLifecycleOwner.lifecycleScope.launch {
+            delay(300)
+            val count = firebaseManager.getOrderContent(track)?.items?.count { it.quantity > 0 } ?: 0
+            if (_binding?.etTracking?.text?.toString()?.trim().equals(track, ignoreCase = true)) {
+                updateContentButton(count)
+            }
+        }
     }
 
     private fun updateContentButton(itemCount: Int) {
@@ -744,6 +759,7 @@ class ScanFragment : BaseFragment() {
     }
 
     override fun onDestroyView() {
+        contentCountJob?.cancel()
         stopContentWarningAnimation()
         super.onDestroyView()
         _binding = null
