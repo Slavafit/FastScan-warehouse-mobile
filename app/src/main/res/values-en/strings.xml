@@ -201,7 +201,7 @@
     <string name="client_code">👤 Client code (KG)</string>
     <string name="search_client">Search by name</string>
     <string name="dimensions">📏 Dimensions (L x W x H), cm</string>
-    <string name="volume_weight">Volume weight: %.2f kg</string>
+    <string name="volume_weight">Volumetric weight: %.2f kg</string>
     <string name="sizes">Sizes: %1$d × %2$d × %3$d</string>
     <string name="orders_count">Orders: %d</string>
     <string name="date_created">Created: %s</string>
@@ -380,7 +380,7 @@
     <string name="party_detail_info_placeholder">Warehouse: - | Boxes: 0</string>
     <string name="get_party_weight">Get batch weight</string>
     <string name="party_weight_title">Batch weight</string>
-    <string name="party_weight_result">Batch: %1$s\nBoxes: %2$d\nTotal weight: %3$.2f kg</string>
+    <string name="party_weight_result">Batch: %1$s\nBoxes: %2$d\nGross weight: %3$.2f kg</string>
     <string name="party_weight_error">Failed to get batch weight</string>
     <string name="edit_box_tracking_title">Edit box tracking code</string>
     <string name="box_tracking_empty">Enter the box tracking code</string>
@@ -399,9 +399,9 @@
     <string name="select_party_for_report">Select a batch</string>
     <string name="daily_report_title">REPORT FOR %1$s</string>
     <string name="party_report_title">BATCH REPORT %1$s</string>
-    <string name="party_report_box_summary">Boxes: %1$d | Box weight: %2$.2f kg</string>
-    <string name="report_totals">Orders: %1$d | Total weight: %2$.2f kg</string>
-    <string name="report_client_summary">Orders: %1$d | Weight: %2$.2f kg</string>
+    <string name="party_report_box_summary">Boxes: %1$d | Gross box weight: %2$.2f kg</string>
+    <string name="report_totals">Orders: %1$d | Gross weight: %2$.2f kg</string>
+    <string name="report_client_summary">Orders: %1$d | Gross weight: %2$.2f kg</string>
     <string name="report_load_error">Failed to generate report</string>
     <string name="box_weight_placeholder">Box:\n— kg</string>
     <string name="box_weight_summary">Box:\n%1$.2f kg</string>
@@ -410,14 +410,14 @@
     <string name="report_section_unpacked">Unpacked</string>
     <string name="report_section_tracks">Tracks</string>
     <string name="report_section_weight">Weight</string>
-    <string name="unpacked_report_summary">Orders: %1$d | Weight: %2$.2f kg</string>
+    <string name="unpacked_report_summary">Orders: %1$d | Gross weight: %2$.2f kg</string>
     <string name="previous_year">Previous year</string>
     <string name="next_year">Next year</string>
     <string name="calculate_monthly_weight">Calculate monthly weight</string>
     <string name="report_monthly_weight_empty">Select a year and calculate the report</string>
     <string name="monthly_weight_report_title">MONTHLY WEIGHT — %1$d</string>
-    <string name="monthly_weight_year_total">Total orders for the year: %1$d\nTotal weight: %2$.2f kg\nPacked: %3$.2f kg | Unpacked: %4$.2f kg</string>
-    <string name="monthly_weight_month_summary">%1$s\nOrders for the month: %2$d\nTotal weight: %3$.2f kg\nPacked: %4$.2f kg | Unpacked: %5$.2f kg</string>
+    <string name="monthly_weight_year_total">Total orders for the year: %1$d\nGross weight: %2$.2f kg\nPacked: %3$.2f kg | Unpacked: %4$.2f kg</string>
+    <string name="monthly_weight_month_summary">%1$s\nOrders for the month: %2$d\nGross weight: %3$.2f kg\nPacked: %4$.2f kg | Unpacked: %5$.2f kg</string>
     <string name="no_report_data">No data for the selected period</string>
     <string name="order_content">Contents</string>
     <string name="order_content_with_count">Contents · %1$d</string>
@@ -523,4 +523,12 @@
         <string name="box_default_width_title">Default box width, cm</string>
         <string name="box_default_height_title">Default box height, cm</string>
         <string name="box_default_dimensions_summary">Prefilled when creating a box</string>
+    <string name="actual_weight_label">Gross weight (kg)</string>
+    <string name="actual_weight_value">Gross weight: %1$.2f kg</string>
+    <string name="volumetric_weight_missing">Volumetric weight: —</string>
+    <string name="invalid_volumetric_divider">Check the volumetric weight divisor in Settings.</string>
+    <string name="report_volume_coverage">%1$s (available for %2$d of %3$d)</string>
+    <string name="report_box_volume_line">Boxes: %1$s</string>
+    <string name="report_packed_volume_line">Packed: %1$s</string>
+    <string name="report_unpacked_volume_line">Unpacked: %1$s</string>
 </resources>

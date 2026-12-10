@@ -124,7 +124,8 @@ class ReportsFragment : BaseFragment() {
                         clientName = it.clientName.ifBlank { "—" },
                         clientCode = it.clientCode.ifBlank { "—" },
                         grossWeight = it.weight,
-                        registeredAt = it.createdAt
+                        registeredAt = it.createdAt,
+                        volumetricWeight = it.volumetricWeight
                     )
                 }
                 .sortedByDescending { it.registeredAt.toDate() }
@@ -147,27 +148,26 @@ class ReportsFragment : BaseFragment() {
             }
         }
         unpackedAdapter.submitList(filtered)
-        binding.tvUnpackedSummary.text = getString(
-            R.string.unpacked_report_summary,
-            filtered.size,
-            filtered.sumOf { it.grossWeight }
-        )
+        binding.tvUnpackedSummary.text = unpackedSummary(filtered)
         binding.tvUnpackedEmpty.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
         binding.btnShareUnpackedReport.isEnabled = filtered.isNotEmpty()
     }
 
     private fun buildUnpackedReport(orders: List<UnpackedOrder>): String = buildString {
         append(getString(R.string.unpacked_orders_title)).append('\n')
-        append(getString(R.string.unpacked_report_summary, orders.size, orders.sumOf { it.grossWeight }))
-            .append("\n\n")
+        append(unpackedSummary(orders)).append("\n\n")
         orders.forEach { order ->
             append("• ").append(order.trackingNumber)
                 .append(" — ").append(order.clientCode)
                 .append(" — ")
-                .append(String.format(Locale.getDefault(), "%.2f", order.grossWeight))
-                .append(" кг\n")
+                .append(getString(R.string.actual_weight_value, order.grossWeight))
+                .append(" | ").append(requireContext().formatVolumetricWeight(order.volumetricWeight)).append('\n')
         }
     }
+
+    private fun unpackedSummary(orders: List<UnpackedOrder>): String =
+        getString(R.string.unpacked_report_summary, orders.size, orders.sumOf { it.grossWeight }) + "\n" +
+            requireContext().formatVolumetricTotal(ReportsCalculator.volumetricTotal(orders.map { it.volumetricWeight }))
 
     private fun setupTrackSection() {
         binding.btnTodayReport.setOnClickListener { loadTodayReport() }
@@ -232,6 +232,9 @@ class ReportsFragment : BaseFragment() {
             val partyReport = buildPartyReport(
                 party = party,
                 boxWeight = boxes.sumOf { it.gross_weight },
+                boxVolumetricTotal = ReportsCalculator.volumetricTotal(
+                    boxes.map { box -> box.v_weight.takeIf { it > 0.0 } }
+                ),
                 orders = orders,
                 boxCount = boxes.size,
                 clientCodeFilter = clientCodeFilter
@@ -358,7 +361,7 @@ class ReportsFragment : BaseFragment() {
         return buildClientReport(
             title,
             shipments.map {
-                ReportOrder(it.clientCode, it.clientName, it.trackingNumber, it.weight)
+                ReportOrder(it.clientCode, it.clientName, it.trackingNumber, it.weight, it.volumetricWeight)
             }
         )
     }
@@ -366,13 +369,15 @@ class ReportsFragment : BaseFragment() {
     private fun buildPartyReport(
         party: Partial,
         boxWeight: Double,
+        boxVolumetricTotal: VolumetricWeightTotal,
         orders: List<OrderDetails>,
         boxCount: Int,
         clientCodeFilter: String
     ): String {
         val partyNumber = PartyNumberFormatter.display(party.partial_name).ifBlank { party.partial_code }
         var header = getString(R.string.party_report_title, partyNumber) + "\n" +
-            getString(R.string.party_report_box_summary, boxCount, boxWeight)
+            getString(R.string.party_report_box_summary, boxCount, boxWeight) + "\n" +
+            getString(R.string.report_box_volume_line, requireContext().formatVolumetricTotal(boxVolumetricTotal))
         if (clientCodeFilter.isNotBlank()) {
             header += "\n" + getString(R.string.report_client_filter_applied, clientCodeFilter)
         }
@@ -383,7 +388,8 @@ class ReportsFragment : BaseFragment() {
                     it.clientCode.orEmpty(),
                     it.clientName.orEmpty(),
                     it.trackingNumber.orEmpty(),
-                    it.grossWeight ?: 0.0
+                    it.grossWeight ?: 0.0,
+                    it.volumetricWeight
                 )
             }
         )
@@ -392,6 +398,8 @@ class ReportsFragment : BaseFragment() {
     private fun buildClientReport(title: String, orders: List<ReportOrder>): String = buildString {
         append(title).append('\n')
         append(getString(R.string.report_totals, orders.size, orders.sumOf { it.weight })).append('\n')
+        append(requireContext().formatVolumetricTotal(ReportsCalculator.volumetricTotal(orders.map { it.volumetricWeight })))
+            .append('\n')
         append("────────────────\n")
         orders.groupBy { it.clientCode.ifBlank { "—" } }
             .toSortedMap()
@@ -409,9 +417,12 @@ class ReportsFragment : BaseFragment() {
                         clientOrders.sumOf { it.weight }
                     )
                 ).append('\n')
+                append(requireContext().formatVolumetricTotal(ReportsCalculator.volumetricTotal(clientOrders.map { it.volumetricWeight })))
+                    .append('\n')
                 clientOrders.forEach {
                     append("• ").append(it.tracking).append(" — ")
-                        .append(String.format(Locale.getDefault(), "%.2f", it.weight)).append(" кг\n")
+                        .append(getString(R.string.actual_weight_value, it.weight))
+                        .append(" | ").append(requireContext().formatVolumetricWeight(it.volumetricWeight)).append('\n')
                 }
                 append('\n')
             }
@@ -464,7 +475,8 @@ class ReportsFragment : BaseFragment() {
                     tracking = it.trackingNumber,
                     clientCode = it.clientCode,
                     weight = it.weight,
-                    registeredAt = it.createdAt.toDate()
+                    registeredAt = it.createdAt.toDate(),
+                    volumetricWeight = it.volumetricWeight
                 )
             }
             val packedTrackings = firebaseManager.getAllBoxEntries()
@@ -501,7 +513,12 @@ class ReportsFragment : BaseFragment() {
                 summaries.sumOf { it.packedWeight },
                 summaries.sumOf { it.unpackedWeight }
             )
-        ).append("\n────────────────\n")
+        ).append('\n')
+        append(monthlyVolumeLines(
+            ReportsCalculator.combineVolumetricTotals(summaries.map { it.totalVolumeWeight }),
+            ReportsCalculator.combineVolumetricTotals(summaries.map { it.packedVolumeWeight }),
+            ReportsCalculator.combineVolumetricTotals(summaries.map { it.unpackedVolumeWeight })
+        )).append("\n────────────────\n")
 
         val monthNames = DateFormatSymbols.getInstance(Locale.getDefault()).months
         summaries.forEach { summary ->
@@ -517,9 +534,19 @@ class ReportsFragment : BaseFragment() {
                     summary.packedWeight,
                     summary.unpackedWeight
                 )
-            ).append("\n\n")
+            ).append('\n')
+            append(monthlyVolumeLines(summary.totalVolumeWeight, summary.packedVolumeWeight, summary.unpackedVolumeWeight))
+                .append("\n\n")
         }
     }
+
+    private fun monthlyVolumeLines(
+        total: VolumetricWeightTotal,
+        packed: VolumetricWeightTotal,
+        unpacked: VolumetricWeightTotal
+    ): String = requireContext().formatVolumetricTotal(total) + "\n" +
+        getString(R.string.report_packed_volume_line, requireContext().formatVolumetricTotal(packed)) + "\n" +
+        getString(R.string.report_unpacked_volume_line, requireContext().formatVolumetricTotal(unpacked))
 
     private fun launchReportJob(block: suspend CoroutineScope.() -> Unit) {
         val requestId = ++loadRequestId
@@ -581,6 +608,7 @@ class ReportsFragment : BaseFragment() {
         val clientCode: String,
         val clientName: String,
         val tracking: String,
-        val weight: Double
+        val weight: Double,
+        val volumetricWeight: Double?
     )
 }

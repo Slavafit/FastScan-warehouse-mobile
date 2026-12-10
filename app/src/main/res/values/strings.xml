@@ -396,7 +396,7 @@
     <string name="party_detail_info_placeholder">Склад: - | Коробок: 0</string>
     <string name="get_party_weight">Получить вес партии</string>
     <string name="party_weight_title">Вес партии</string>
-    <string name="party_weight_result">Партия: %1$s\nКоробок: %2$d\nОбщий вес: %3$.2f кг</string>
+    <string name="party_weight_result">Партия: %1$s\nКоробок: %2$d\nФактический вес: %3$.2f кг</string>
     <string name="party_weight_error">Не удалось получить вес партии</string>
     <string name="edit_box_tracking_title">Редактировать трек коробки</string>
     <string name="box_tracking_empty">Введите трек коробки</string>
@@ -415,9 +415,9 @@
     <string name="select_party_for_report">Выберите партию</string>
     <string name="daily_report_title">ОТЧЁТ ЗА %1$s</string>
     <string name="party_report_title">ОТЧЁТ ПО ПАРТИИ %1$s</string>
-    <string name="party_report_box_summary">Коробок: %1$d | Вес коробок: %2$.2f кг</string>
-    <string name="report_totals">Заказов: %1$d | Общий вес: %2$.2f кг</string>
-    <string name="report_client_summary">Заказов: %1$d | Вес: %2$.2f кг</string>
+    <string name="party_report_box_summary">Коробок: %1$d | Фактический вес коробок: %2$.2f кг</string>
+    <string name="report_totals">Заказов: %1$d | Фактический вес: %2$.2f кг</string>
+    <string name="report_client_summary">Заказов: %1$d | Фактический вес: %2$.2f кг</string>
     <string name="report_load_error">Не удалось сформировать отчёт</string>
     <string name="box_weight_placeholder">Коробка:\n— кг</string>
     <string name="box_weight_summary">Коробка:\n%1$.2f кг</string>
@@ -426,14 +426,14 @@
     <string name="report_section_unpacked">Вне коробок</string>
     <string name="report_section_tracks">Треки</string>
     <string name="report_section_weight">Вес</string>
-    <string name="unpacked_report_summary">Заказов: %1$d | Вес: %2$.2f кг</string>
+    <string name="unpacked_report_summary">Заказов: %1$d | Фактический вес: %2$.2f кг</string>
     <string name="previous_year">Предыдущий год</string>
     <string name="next_year">Следующий год</string>
     <string name="calculate_monthly_weight">Рассчитать вес по месяцам</string>
     <string name="report_monthly_weight_empty">Выберите год и рассчитайте отчёт</string>
     <string name="monthly_weight_report_title">ВЕС ПО МЕСЯЦАМ — %1$d</string>
-    <string name="monthly_weight_year_total">Всего заказов за год: %1$d\nОбщий вес: %2$.2f кг\nВ коробках: %3$.2f кг | Вне коробок: %4$.2f кг</string>
-    <string name="monthly_weight_month_summary">%1$s\nЗаказов за месяц: %2$d\nОбщий вес: %3$.2f кг\nВ коробках: %4$.2f кг | Вне коробок: %5$.2f кг</string>
+    <string name="monthly_weight_year_total">Всего заказов за год: %1$d\nФактический вес: %2$.2f кг\nВ коробках: %3$.2f кг | Вне коробок: %4$.2f кг</string>
+    <string name="monthly_weight_month_summary">%1$s\nЗаказов за месяц: %2$d\nФактический вес: %3$.2f кг\nВ коробках: %4$.2f кг | Вне коробок: %5$.2f кг</string>
     <string name="no_report_data">За выбранный период данных нет</string>
     <string name="order_content">Состав</string>
     <string name="order_content_with_count">Состав · %1$d</string>
@@ -539,4 +539,12 @@
         <string name="box_default_width_title">Ширина коробки, см</string>
         <string name="box_default_height_title">Высота коробки, см</string>
         <string name="box_default_dimensions_summary">Предзаполняет размеры при создании коробки</string>
+    <string name="actual_weight_label">Фактический вес (кг)</string>
+    <string name="actual_weight_value">Фактический вес: %1$.2f кг</string>
+    <string name="volumetric_weight_missing">Объёмный вес: —</string>
+    <string name="invalid_volumetric_divider">Проверь делитель объёмного веса в настройках.</string>
+    <string name="report_volume_coverage">%1$s (данные для %2$d из %3$d)</string>
+    <string name="report_box_volume_line">Коробки: %1$s</string>
+    <string name="report_packed_volume_line">В коробках: %1$s</string>
+    <string name="report_unpacked_volume_line">Вне коробок: %1$s</string>
 </resources>

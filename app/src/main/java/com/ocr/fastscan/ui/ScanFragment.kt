@@ -95,7 +95,7 @@ class ScanFragment : BaseFragment() {
     private var currentLength: Int = 0
     private var currentWidth: Int = 0
     private var currentHeight: Int = 0
-    private var currentOrderDimensions: OrderDimensions? = null
+    private var currentVolumetricWeight: Double? = null
     private var isFetchingWeight = false
     private var shouldAutoPrintGeneratedLabel = false
     private var scannedOrderNumber: String? = null
@@ -155,6 +155,7 @@ class ScanFragment : BaseFragment() {
             }
         }
         setupButtons()
+        showRegistrationDimensions()
         setupClientCodeInput()
         binding.etClientCode.doOnTextChanged { _, _, _, _ -> updateContentWarning() }
         binding.etWeight.doOnTextChanged { _, _, _, _ -> updateContentWarning() }
@@ -200,17 +201,11 @@ class ScanFragment : BaseFragment() {
 
         binding.btnVolumeCalc.setOnClickListener {
             DialogUtils.showVolumeDialog(requireContext()) { result ->
-                currentOrderDimensions = result
-                binding.etWeight.setText("%.2f".format(result.grossWeight))
-                
-                // Show dimensions in the UI.
                 currentLength = result.length
-                currentWidth  = result.width
+                currentWidth = result.width
                 currentHeight = result.height
-                
-                binding.etLength.setText(currentLength.toString())
-                binding.etWidth.setText(currentWidth.toString())
-                binding.etHeight.setText(currentHeight.toString())
+                currentVolumetricWeight = result.volumetricWeight
+                showRegistrationDimensions()
             }
         }
 
@@ -348,10 +343,17 @@ class ScanFragment : BaseFragment() {
         currentLength = 0
         currentWidth = 0
         currentHeight = 0
-        currentOrderDimensions = null
-        binding.etLength.text?.clear()
-        binding.etWidth.text?.clear()
-        binding.etHeight.text?.clear()
+        currentVolumetricWeight = null
+        showRegistrationDimensions()
+    }
+
+    private fun showRegistrationDimensions() {
+        binding.etLength.setText(currentLength.takeIf { it > 0 }?.toString().orEmpty())
+        binding.etWidth.setText(currentWidth.takeIf { it > 0 }?.toString().orEmpty())
+        binding.etHeight.setText(currentHeight.takeIf { it > 0 }?.toString().orEmpty())
+        binding.tvVolumetricWeight.text = currentVolumetricWeight?.let {
+            getString(R.string.volume_weight, it)
+        } ?: getString(R.string.volumetric_weight_missing)
     }
 
     private fun setupClientCodeInput() {
@@ -431,6 +433,7 @@ class ScanFragment : BaseFragment() {
             try {
                 val response = apiService.getOrderDetails(tcode)
                 val activeBinding = _binding ?: return@launch
+                if (!activeBinding.etTracking.text.toString().trim().equals(tcode, ignoreCase = true)) return@launch
                 if (response.isSuccessful && !response.body().isNullOrEmpty()) {
                     val details = response.body()!![0]
                     activeBinding.tvClientName.text = details.clientName ?: getString(R.string.name_not_specified)
@@ -443,9 +446,13 @@ class ScanFragment : BaseFragment() {
                     currentWidth = details.width ?: 0
                     currentHeight = details.height ?: 0
                     
-                    activeBinding.etLength.setText(details.length?.toString() ?: "")
-                    activeBinding.etWidth.setText(details.width?.toString() ?: "")
-                    activeBinding.etHeight.setText(details.height?.toString() ?: "")
+                    currentVolumetricWeight = if (currentLength > 0 && currentWidth > 0 && currentHeight > 0) {
+                        details.volumetricWeight?.takeIf { it.isFinite() && it >= 0.0 }
+                            ?: RegistrationWeight.calculateVolume(
+                                currentLength, currentWidth, currentHeight, requireContext().getVolWeightDivider()
+                            )
+                    } else null
+                    showRegistrationDimensions()
                     
                     activeBinding.cbWithBox.isChecked = details.withBox == "1"
                     currentReceiverGuid = details.userGuid
@@ -522,8 +529,8 @@ class ScanFragment : BaseFragment() {
             return
         }
 
-        val grossWeight = weightStr.replace(',', '.').toDoubleOrNull() ?: 0.0
-        if (grossWeight <= 0.0) {
+        val grossWeight = RegistrationWeight.parseGross(weightStr)
+        if (grossWeight == null) {
             StatusToast.warning(requireContext(), getString(R.string.input_weight))
             return
         }
@@ -539,7 +546,8 @@ class ScanFragment : BaseFragment() {
             length = currentLength,
             width  = currentWidth,
             height = currentHeight,
-            stockComment = RegistrationDescription.resolve(scannedOrderNumber)
+            stockComment = RegistrationDescription.resolve(scannedOrderNumber),
+            volumetricWeight = currentVolumetricWeight
         )
 
         if (grossWeight > 8.0) {
@@ -600,10 +608,11 @@ class ScanFragment : BaseFragment() {
             currentTracking,
             binding.etClientCode.text.toString(),
             binding.tvClientName.text.toString(),
-            binding.etWeight.text.toString(),
-            binding.etLength.text.toString().toIntOrNull(),
-            binding.etWidth.text.toString().toIntOrNull(),
-            binding.etHeight.text.toString().toIntOrNull()
+            RegistrationWeight.parseGross(binding.etWeight.text.toString()),
+            currentLength,
+            currentWidth,
+            currentHeight,
+            currentVolumetricWeight
         )
     }
 
@@ -614,10 +623,11 @@ class ScanFragment : BaseFragment() {
             req.trackingNumber,
             req.clientCode,
             req.clientName,
-            req.grossWeight?.toString().orEmpty(),
+            req.grossWeight,
             req.length,
             req.width,
-            req.height
+            req.height,
+            req.volumetricWeight
         )
         shouldAutoPrintGeneratedLabel = false
     }

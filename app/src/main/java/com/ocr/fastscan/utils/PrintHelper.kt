@@ -25,10 +25,11 @@ class PrintHelper(private val activity: Activity) {
         trackingNumber: String,
         clientCode: String,
         client: String,
-        weight: String,
+        grossWeight: Double?,
         length: Int? = null,
         width: Int? = null,
-        height: Int? = null
+        height: Int? = null,
+        volumetricWeight: Double? = null
     ) {
         val printerIp = getPrinterIp()
         if (printerIp.isEmpty()) {
@@ -40,21 +41,10 @@ class PrintHelper(private val activity: Activity) {
         val heightDots = getPrinterHeight() * 8
         val codeBlock = GeneratedOrderLabelLayout.buildCodeBlock(trackingNumber, widthDots)
         val dividerY = 410
-        val clientY = 450
-        val nameY = 520
-        val weightY = 650
-        val hasDimensions = listOf(length, width, height).all { it != null && it > 0 }
-        val dimensionsBlock = if (hasDimensions) {
-            "^CF0,38\n^FO80,720^FB600,1,0,L,0^FDSizes: ${length}x${width}x$height cm^FS"
-        } else {
-            ""
-        }
-        val appLabel = getAppLabel()
-        val appLabelY = (heightDots - 38).coerceAtLeast(720 + if (hasDimensions) 48 else 0)
-        val weightBlock = """
-            ^CF0,48
-            ^FO80,$weightY^FB600,1,0,L,0^FD${if (hasDimensions) "Volumetric weight" else "Weight"}: $weight kg^FS
-        """.trimIndent()
+        val details = RegistrationLabelDetails.build(
+            widthDots, heightDots, clientCode, client, grossWeight, volumetricWeight, length, width, height,
+            getAppLabel()
+        )
         val headerY = 10
         val warehouseIdentity = WarehousePrintIdentityResolver.resolve(getWarehouseCountryCode())
 
@@ -67,14 +57,7 @@ class PrintHelper(private val activity: Activity) {
             ^FO80,$headerY^FD${warehouseIdentity.header}^FS
             $codeBlock
             ^FO80,$dividerY^GB600,3,3^FS
-            ^CF0,50
-            ^FO80,$clientY^FDClient code: $clientCode^FS
-            ^CF0,35
-            ^FO80,$nameY^FB600,2,0,L,0^FDClient name: $client^FS
-            $weightBlock
-            $dimensionsBlock
-            ^CF0,28
-            ^FO80,$appLabelY^FB${(widthDots - 160).coerceAtLeast(1)},1,0,C,0^FD$appLabel^FS
+            $details
             ^XZ
         """.trimIndent()
         
