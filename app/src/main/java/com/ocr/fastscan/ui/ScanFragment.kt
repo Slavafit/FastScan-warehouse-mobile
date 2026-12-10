@@ -600,7 +600,10 @@ class ScanFragment : BaseFragment() {
             currentTracking,
             binding.etClientCode.text.toString(),
             binding.tvClientName.text.toString(),
-            binding.etWeight.text.toString()
+            binding.etWeight.text.toString(),
+            binding.etLength.text.toString().toIntOrNull(),
+            binding.etWidth.text.toString().toIntOrNull(),
+            binding.etHeight.text.toString().toIntOrNull()
         )
     }
 
@@ -611,7 +614,10 @@ class ScanFragment : BaseFragment() {
             req.trackingNumber,
             req.clientCode,
             req.clientName,
-            req.grossWeight?.toString().orEmpty()
+            req.grossWeight?.toString().orEmpty(),
+            req.length,
+            req.width,
+            req.height
         )
         shouldAutoPrintGeneratedLabel = false
     }
