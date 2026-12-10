@@ -37,6 +37,7 @@ class SenderManager(
                         clientCode = request.clientCode,
                         clientName = request.clientName,
                         weight = request.grossWeight ?: 0.0,
+                        volumetricWeight = request.volumetricWeight,
                         withBox = request.withBox?.toString() ?: "0",
                         // createdAt и dateString заполняются автоматически в модели
                     )

@@ -87,6 +87,37 @@ class ReportsCalculatorTest {
         assertEquals(0.0, result.single().totalWeight, 0.001)
     }
 
+    @Test
+    fun `monthly gross and volume totals stay independent with missing historical values`() {
+        val result = ReportsCalculator.monthlyWeight(
+            listOf(
+                shipment("A", "KG100", 2.0, 2026, 10, 1).copy(volumetricWeight = 1.2),
+                shipment("B", "KG100", 5.0, 2026, 10, 2).copy(volumetricWeight = 8.0),
+                shipment("C", "KG100", 7.0, 2026, 10, 3),
+                shipment(" a ", "KG100", 15.0, 2026, 10, 1).copy(
+                    volumetricWeight = 12.0,
+                    registeredAt = Date.from(ZonedDateTime.of(2026, 10, 1, 10, 0, 0, 0, zone).toInstant())
+                )
+            ),
+            packedTrackings = setOf("A", "C"), year = 2026, clientCodeFilter = "", timeZone = timeZone
+        ).single()
+        assertEquals(14.0, result.totalWeight, 0.001)
+        assertEquals(9.2, result.totalVolumeWeight.kilograms, 0.001)
+        assertEquals(2, result.totalVolumeWeight.known)
+        assertEquals(3, result.totalVolumeWeight.count)
+        assertEquals(VolumetricWeightTotal(1.2, 1, 2), result.packedVolumeWeight)
+        assertEquals(VolumetricWeightTotal(8.0, 1, 1), result.unpackedVolumeWeight)
+        assertEquals(result.totalVolumeWeight, ReportsCalculator.combineVolumetricTotals(
+            listOf(result.packedVolumeWeight, result.unpackedVolumeWeight)
+        ))
+    }
+
+    @Test
+    fun `legacy records are not included as zero volume weights`() {
+        assertEquals(VolumetricWeightTotal(0.0, 0, 3),
+            ReportsCalculator.volumetricTotal(listOf(null, -1.0, Double.NaN)))
+    }
+
     private fun shipment(
         tracking: String,
         clientCode: String,

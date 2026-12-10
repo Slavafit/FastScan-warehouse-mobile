@@ -63,14 +63,14 @@ object DialogUtils {
                 StatusToast.warning(context, R.string.dimensions_more_0)
                 return@setOnClickListener // Прерываем выполнение, диалог не закрываем
             }
-            // Финальный расчёт (переводим одно из чисел в Double до деления, чтобы сохранить дроби)
-            val divider = context.getVolWeightDivider()
-            val vWeight = (length.toDouble() * width * height) / divider
-            // Форматируем до 2 знаков после запятой
-            val vWeightFormatted = String.format(Locale.US,"%.2f", vWeight).toDouble()
-
+            val volumetricWeight = RegistrationWeight.calculateVolume(
+                length, width, height, context.getVolWeightDivider()
+            ) ?: run {
+                StatusToast.warning(context, R.string.invalid_volumetric_divider)
+                return@setOnClickListener
+            }
             val result = OrderDimensions(
-                grossWeight = vWeightFormatted,
+                volumetricWeight = volumetricWeight,
                 length = length,
                 width = width,
                 height = height
@@ -254,13 +254,11 @@ private fun calculateAndShowPreview(binding: DialogVolumeBinding) {
     val width  = binding.etWidth.text.toString().toIntOrNull()  ?: 0
     val height = binding.etHeight.text.toString().toIntOrNull() ?: 0
 
-    if (length > 0 && width > 0 && height > 0) {
-        val divider = binding.root.context.getVolWeightDivider()
-        val vWeight = (length * width * height / divider)
-        //binding.tvResultPreview.text = String.format(java.util.Locale.US, "Вес: %.2f кг", vWeight)
-
-        binding.tvResultPreview.text = binding.root.context.getString(R.string.weight_format, vWeight)
+    val context = binding.root.context
+    val weight = RegistrationWeight.calculateVolume(length, width, height, context.getVolWeightDivider())
+    binding.tvResultPreview.text = if (weight != null) {
+        context.getString(R.string.volume_weight, weight)
     } else {
-        binding.tvResultPreview.text = binding.root.context.getString(R.string.weight_kg)
+        context.getString(R.string.volumetric_weight_missing)
     }
 }

@@ -102,7 +102,8 @@ class UnpackedOrdersFragment : BaseFragment() {
                                 clientName = shipment.clientName ?: "-",
                                 clientCode = shipment.clientCode ?: "-",
                                 grossWeight = shipment.weight ?: 0.0,
-                                registeredAt = shipment.createdAt
+                                registeredAt = shipment.createdAt,
+                                volumetricWeight = shipment.volumetricWeight
                             )
                         }
                         .sortedByDescending { it.registeredAt.toDate() }

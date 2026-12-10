@@ -181,7 +181,7 @@
 
             <Space android:layout_width="match_parent" android:layout_height="16dp" />
 
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/weight_kg" android:textStyle="bold" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/actual_weight_label" android:textStyle="bold" />
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -278,6 +278,12 @@
                     android:alpha="1" />
 
             </LinearLayout>
+            <TextView
+                android:id="@+id/tvVolumetricWeight"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="4dp"
+                android:text="@string/volumetric_weight_missing" />
             <Space android:layout_width="match_parent" android:layout_height="8dp" />
 
             <LinearLayout

@@ -37,7 +37,9 @@ class UnpackedOrdersAdapter : ListAdapter<UnpackedOrder, UnpackedOrdersAdapter.V
             binding.tvTracking.text = order.trackingNumber
             binding.tvClient.text = order.clientName
             binding.tvClientCode.text = order.clientCode
-            binding.tvWeight.text = context.getString(R.string.weight_format, order.grossWeight)
+            val volumetricWeight = context.formatVolumetricWeight(order.volumetricWeight)
+            binding.tvWeight.text = context.getString(R.string.actual_weight_value, order.grossWeight) +
+                "\n" + volumetricWeight
             binding.tvDate.text = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault())
                 .format(order.registeredAt.toDate())
 

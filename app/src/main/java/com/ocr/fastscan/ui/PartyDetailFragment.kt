@@ -119,6 +119,7 @@ class PartyDetailFragment : BaseFragment() {
                     binding.tvInfo.text = getString(R.string.party_detail_info, "BMG", boxes.size)
 
                     val totalWeight = boxes.sumOf { it.gross_weight }
+                    val boxVolume = ReportsCalculator.volumetricTotal(boxes.map { it.v_weight.takeIf { weight -> weight > 0.0 } })
                     AlertDialog.Builder(requireContext())
                         .setTitle(R.string.party_weight_title)
                         .setMessage(
@@ -127,7 +128,7 @@ class PartyDetailFragment : BaseFragment() {
                                 displayPartyNumber,
                                 boxes.size,
                                 totalWeight
-                            )
+                            ) + "\n" + requireContext().formatVolumetricTotal(boxVolume)
                         )
                         .setPositiveButton(android.R.string.ok, null)
                         .show()
@@ -400,16 +401,17 @@ class PartyDetailFragment : BaseFragment() {
             append("📦 Коробок: ${boxes.size}\n")
             append("────────────────\n")
 
-            var totalWeight = 0.0
+            val boxVolume = ReportsCalculator.volumetricTotal(boxes.map { it.v_weight.takeIf { weight -> weight > 0.0 } })
             boxes.forEachIndexed { index, box ->
                 append("${index + 1}. 📦 ${box.tracking_code}\n")
                 append("   📏 Размеры: ${box.length} × ${box.width} × ${box.height} см\n")
-                append("   ⚖️ Вес: ${String.format(Locale.getDefault(), "%.2f", box.gross_weight)} кг\n")
-                totalWeight += box.gross_weight
+                append("   ⚖️ ").append(getString(R.string.actual_weight_value, box.gross_weight)).append('\n')
+                append("   ").append(requireContext().formatVolumetricWeight(box.v_weight.takeIf { it > 0.0 })).append('\n')
             }
 
             append("────────────────\n")
-            append("⚖️ ОБЩИЙ ВЕС: ${String.format(Locale.getDefault(), "%.2f", totalWeight)} кг\n")
+            append("⚖️ ").append(getString(R.string.actual_weight_value, boxes.sumOf { it.gross_weight })).append('\n')
+            append(requireContext().formatVolumetricTotal(boxVolume)).append('\n')
             append("\n✅ Партия успешно закрыта.")
         }
         val inventoryText = reports.joinToString(

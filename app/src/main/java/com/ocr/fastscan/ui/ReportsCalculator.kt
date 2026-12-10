@@ -9,7 +9,8 @@ internal data class ReportShipmentRecord(
     val tracking: String,
     val clientCode: String,
     val weight: Double,
-    val registeredAt: Date
+    val registeredAt: Date,
+    val volumetricWeight: Double? = null
 )
 
 internal data class MonthlyWeightSummary(
@@ -17,10 +18,38 @@ internal data class MonthlyWeightSummary(
     val orderCount: Int,
     val totalWeight: Double,
     val packedWeight: Double,
-    val unpackedWeight: Double
+    val unpackedWeight: Double,
+    val totalVolumeWeight: VolumetricWeightTotal,
+    val packedVolumeWeight: VolumetricWeightTotal,
+    val unpackedVolumeWeight: VolumetricWeightTotal
+)
+
+internal data class VolumetricWeightTotal(
+    val kilograms: Double,
+    val known: Int,
+    val count: Int
 )
 
 internal object ReportsCalculator {
+    fun volumetricTotal(weights: Iterable<Double?>): VolumetricWeightTotal {
+        var kilograms = 0.0
+        var known = 0
+        var count = 0
+        for (weight in weights) {
+            count++
+            if (weight != null && weight.isFinite() && weight >= 0.0) {
+                kilograms += weight
+                known++
+            }
+        }
+        return VolumetricWeightTotal(kilograms, known, count)
+    }
+
+    fun combineVolumetricTotals(totals: Iterable<VolumetricWeightTotal>): VolumetricWeightTotal =
+        totals.fold(VolumetricWeightTotal(0.0, 0, 0)) { sum, total ->
+            VolumetricWeightTotal(sum.kilograms + total.kilograms, sum.known + total.known, sum.count + total.count)
+        }
+
     fun monthlyWeight(
         shipments: List<ReportShipmentRecord>,
         packedTrackings: Set<String>,
@@ -55,7 +84,10 @@ internal object ReportsCalculator {
                     orderCount = monthShipments.size,
                     totalWeight = monthShipments.sumOf { it.weight.coerceAtLeast(0.0) },
                     packedWeight = packed.sumOf { it.weight.coerceAtLeast(0.0) },
-                    unpackedWeight = unpacked.sumOf { it.weight.coerceAtLeast(0.0) }
+                    unpackedWeight = unpacked.sumOf { it.weight.coerceAtLeast(0.0) },
+                    totalVolumeWeight = volumetricTotal(monthShipments.map { it.volumetricWeight }),
+                    packedVolumeWeight = volumetricTotal(packed.map { it.volumetricWeight }),
+                    unpackedVolumeWeight = volumetricTotal(unpacked.map { it.volumetricWeight })
                 )
             }
             .sortedByDescending { it.month }

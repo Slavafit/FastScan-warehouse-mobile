@@ -369,7 +369,7 @@
     <string name="party_detail_info_placeholder">Almacén: - | Cajas: 0</string>
     <string name="get_party_weight">Obtener peso del lote</string>
     <string name="party_weight_title">Peso del lote</string>
-    <string name="party_weight_result">Lote: %1$s\nCajas: %2$d\nPeso total: %3$.2f kg</string>
+    <string name="party_weight_result">Lote: %1$s\nCajas: %2$d\nPeso real: %3$.2f kg</string>
     <string name="party_weight_error">No se pudo obtener el peso del lote</string>
     <string name="edit_box_tracking_title">Editar código de seguimiento de la caja</string>
     <string name="box_tracking_empty">Introduce el código de seguimiento de la caja</string>
@@ -388,9 +388,9 @@
     <string name="select_party_for_report">Seleccione un lote</string>
     <string name="daily_report_title">INFORME DEL %1$s</string>
     <string name="party_report_title">INFORME DEL LOTE %1$s</string>
-    <string name="party_report_box_summary">Cajas: %1$d | Peso de cajas: %2$.2f kg</string>
-    <string name="report_totals">Pedidos: %1$d | Peso total: %2$.2f kg</string>
-    <string name="report_client_summary">Pedidos: %1$d | Peso: %2$.2f kg</string>
+    <string name="party_report_box_summary">Cajas: %1$d | Peso real de cajas: %2$.2f kg</string>
+    <string name="report_totals">Pedidos: %1$d | Peso real: %2$.2f kg</string>
+    <string name="report_client_summary">Pedidos: %1$d | Peso real: %2$.2f kg</string>
     <string name="report_load_error">No se pudo generar el informe</string>
     <string name="box_weight_placeholder">Caja:\n— kg</string>
     <string name="box_weight_summary">Caja:\n%1$.2f kg</string>
@@ -399,14 +399,14 @@
     <string name="report_section_unpacked">Sin caja</string>
     <string name="report_section_tracks">Seguimientos</string>
     <string name="report_section_weight">Peso</string>
-    <string name="unpacked_report_summary">Pedidos: %1$d | Peso: %2$.2f kg</string>
+    <string name="unpacked_report_summary">Pedidos: %1$d | Peso real: %2$.2f kg</string>
     <string name="previous_year">Año anterior</string>
     <string name="next_year">Año siguiente</string>
     <string name="calculate_monthly_weight">Calcular peso mensual</string>
     <string name="report_monthly_weight_empty">Seleccione un año y calcule el informe</string>
     <string name="monthly_weight_report_title">PESO POR MES — %1$d</string>
-    <string name="monthly_weight_year_total">Total de pedidos del año: %1$d\nPeso total: %2$.2f kg\nEn cajas: %3$.2f kg | Sin caja: %4$.2f kg</string>
-    <string name="monthly_weight_month_summary">%1$s\nPedidos del mes: %2$d\nPeso total: %3$.2f kg\nEn cajas: %4$.2f kg | Sin caja: %5$.2f kg</string>
+    <string name="monthly_weight_year_total">Total de pedidos del año: %1$d\nPeso real: %2$.2f kg\nEn cajas: %3$.2f kg | Sin caja: %4$.2f kg</string>
+    <string name="monthly_weight_month_summary">%1$s\nPedidos del mes: %2$d\nPeso real: %3$.2f kg\nEn cajas: %4$.2f kg | Sin caja: %5$.2f kg</string>
     <string name="no_report_data">No hay datos para el período seleccionado</string>
     <string name="order_content">Contenido</string>
     <string name="order_content_with_count">Contenido · %1$d</string>
@@ -512,4 +512,12 @@
         <string name="box_default_width_title">Anchura predeterminada de la caja, cm</string>
         <string name="box_default_height_title">Altura predeterminada de la caja, cm</string>
         <string name="box_default_dimensions_summary">Se rellenan al crear una caja</string>
+    <string name="actual_weight_label">Peso real (kg)</string>
+    <string name="actual_weight_value">Peso real: %1$.2f kg</string>
+    <string name="volumetric_weight_missing">Peso volumétrico: —</string>
+    <string name="invalid_volumetric_divider">Comprueba el divisor del peso volumétrico en Ajustes.</string>
+    <string name="report_volume_coverage">%1$s (disponible para %2$d de %3$d)</string>
+    <string name="report_box_volume_line">Cajas: %1$s</string>
+    <string name="report_packed_volume_line">En cajas: %1$s</string>
+    <string name="report_unpacked_volume_line">Sin caja: %1$s</string>
 </resources>

@@ -121,6 +121,7 @@ class FirebaseManager(context: Context) {
                     "clientCode" to shipment.clientCode,
                     "clientName" to shipment.clientName,
                     "weight" to shipment.weight.coerceAtLeast(0.0),
+                    "volumetricWeight" to shipment.volumetricWeight,
                     "withBox" to shipment.withBox,
                     "createdAt" to (existingCreatedAt ?: shipment.createdAt),
                     "dateString" to day

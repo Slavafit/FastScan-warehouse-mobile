@@ -33,7 +33,8 @@ data class OrderDetails(
     @SerializedName("width") val width: Int?,
     @SerializedName("height") val height: Int?,
     @SerializedName("description") val description: String? = null,
-    @SerializedName("stock_comment") val stockComment: String? = null
+    @SerializedName("stock_comment") val stockComment: String? = null,
+    @SerializedName("v_weight") val volumetricWeight: Double? = null
 )
 data class ReceiverResponse(
     @SerializedName("full_name") val fullName: String?,
@@ -54,7 +55,8 @@ data class FirestoreShipment(
     val withBox: String = "null",
     val createdAt: Timestamp = Timestamp.now(),
     // Поле для удобной фильтрации в реестре (например, "2026-02-09")
-    val dateString: String = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+    val dateString: String = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date()),
+    val volumetricWeight: Double? = null
 )
 
 // Для отправки финального POST запроса
@@ -69,14 +71,15 @@ data class SaveOrderRequest(
     @SerializedName("length") val length: Int?,
     @SerializedName("width") val width: Int?,
     @SerializedName("height") val height: Int?,
-    @SerializedName("stock_comment") val stockComment: String?
+    @SerializedName("stock_comment") val stockComment: String?,
+    @SerializedName("v_weight") val volumetricWeight: Double? = null
 )
 //объект только для размеров и веса
 data class OrderDimensions(
     val length: Int,
     val width: Int,
     val height: Int,
-    val grossWeight: Double
+    val volumetricWeight: Double
 )
 //поиск клиента по имени
 data class ReceiverItem(
@@ -326,5 +329,6 @@ data class UnpackedOrder(
     val clientName: String,
     val clientCode: String,
     val grossWeight: Double,
-    val registeredAt: Timestamp
+    val registeredAt: Timestamp,
+    val volumetricWeight: Double? = null
 )
