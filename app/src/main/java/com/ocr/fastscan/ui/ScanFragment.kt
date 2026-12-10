@@ -600,7 +600,10 @@ class ScanFragment : BaseFragment() {
             currentTracking,
             binding.etClientCode.text.toString(),
             binding.tvClientName.text.toString(),
-            binding.etWeight.text.toString()
+            binding.etWeight.text.toString(),
+            binding.etLength.text.toString().toIntOrNull(),
+            binding.etWidth.text.toString().toIntOrNull(),
+            binding.etHeight.text.toString().toIntOrNull()
         )
     }
 
@@ -611,7 +614,10 @@ class ScanFragment : BaseFragment() {
             req.trackingNumber,
             req.clientCode,
             req.clientName,
-            req.grossWeight?.toString().orEmpty()
+            req.grossWeight?.toString().orEmpty(),
+            req.length,
+            req.width,
+            req.height
         )
         shouldAutoPrintGeneratedLabel = false
     }
@@ -679,9 +685,20 @@ class ScanFragment : BaseFragment() {
             binding.btnSearchClient.isEnabled = false
             try {
                 val receivers = getCachedOrLoadReceivers()
-                val filtered = receivers.filter {
-                    (first.isEmpty() || it.firstName?.contains(first, ignoreCase = true) == true) &&
-                    (last.isEmpty() || it.lastName?.contains(last, ignoreCase = true) == true)
+                fun filterByName(firstName: String, lastName: String) = receivers.filter {
+                    (firstName.isEmpty() || it.firstName?.contains(firstName, ignoreCase = true) == true) &&
+                    (lastName.isEmpty() || it.lastName?.contains(lastName, ignoreCase = true) == true)
+                }
+                val initialMatches = filterByName(first, last)
+                val filtered = if (
+                    initialMatches.isEmpty() &&
+                    first.isNotEmpty() &&
+                    last.isNotEmpty() &&
+                    !first.equals(last, ignoreCase = true)
+                ) {
+                    filterByName(last, first)
+                } else {
+                    initialMatches
                 }
 
                 when {
