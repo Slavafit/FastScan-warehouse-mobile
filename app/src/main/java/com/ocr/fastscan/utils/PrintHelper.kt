@@ -69,7 +69,8 @@ class PrintHelper(private val activity: Activity) {
      */
     fun printBoxLabel(
         trackingNumber: String,
-        weight: String,
+        grossWeight: String,
+        volumetricWeight: String,
         last4: String,
         partialName: String,
         length: String,
@@ -88,7 +89,7 @@ class PrintHelper(private val activity: Activity) {
         val appLabel = getAppLabel()
         val appVersion = getAppVersion()
         val developer = context.getString(R.string.developer_title)
-        val weightWarning = buildWeightWarning(weight, 740)
+        val weightWarning = buildWeightWarning(grossWeight, 740)
         val warehouseIdentity = WarehousePrintIdentityResolver.resolve(getWarehouseCountryCode())
         
         val zpl = """
@@ -106,8 +107,9 @@ class PrintHelper(private val activity: Activity) {
             ^FO80,440^FD${warehouseIdentity.packedIn}: $dateStr^FS
             ^FO80,480^GB600,3,3^FS
             ^FO80,510^A0N,120,120^FD$partialName^FS
-            ^CF0,50
-            ^FO80,660^FDWeight total: $weight kg^FS
+            ^CF0,32
+            ^FO60,640^FB680,1,0,L,0^FDGross weight: $grossWeight kg^FS
+            ^FO60,684^FB680,1,0,L,0^FDVolumetric weight: $volumetricWeight kg^FS
             $weightWarning
             ^CF0,50
             ^FO80,860^FDSizes: ${length}x${width}x$height cm^FS

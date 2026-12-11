@@ -384,6 +384,7 @@ class BoxDetailFragment : BaseFragment() {
             printHelper.printBoxLabel(
                 trimmedTracking,
                 weightClean,
+                formatWeight(calculateVWeight()),
                 last4,
                 partialName,
                 length = length?.toString() ?: "0",
