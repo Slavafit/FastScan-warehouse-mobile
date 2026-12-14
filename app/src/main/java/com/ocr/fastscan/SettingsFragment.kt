@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.text.InputType
 import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -39,13 +40,19 @@ class SettingsFragment : PreferenceFragmentCompat() {
         setPreferencesFromResource(R.xml.settings, rootKey)
 
         listOf("box_default_length", "box_default_width", "box_default_height").forEach { key ->
-            findPreference<EditTextPreference>(key)?.setOnPreferenceChangeListener { _, newValue ->
-                val dimension = newValue.toString().toIntOrNull()
-                if (dimension == null || dimension <= 0) {
-                    StatusToast.warning(requireContext(), R.string.dimensions_more_0)
-                    false
-                } else {
-                    true
+            findPreference<EditTextPreference>(key)?.apply {
+                setOnBindEditTextListener { editText ->
+                    editText.inputType = InputType.TYPE_CLASS_NUMBER
+                    editText.selectAll()
+                }
+                setOnPreferenceChangeListener { _, newValue ->
+                    val dimension = newValue.toString().toIntOrNull()
+                    if (dimension == null || dimension <= 0) {
+                        StatusToast.warning(requireContext(), R.string.dimensions_more_0)
+                        false
+                    } else {
+                        true
+                    }
                 }
             }
         }
