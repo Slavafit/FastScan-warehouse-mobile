@@ -111,7 +111,9 @@ class ReportsFragment : BaseFragment() {
             }
             val shipments = cutoffDate?.let { firebaseManager.getShipmentsAfter(it) }
                 ?: firebaseManager.getAllShipments()
-            val packedTrackings = firebaseManager.getAllBoxEntries()
+            val packedTrackings = firebaseManager.getBoxEntriesForTrackings(
+                shipments.map { it.trackingNumber }
+            )
                 .mapTo(mutableSetOf()) { ReportsCalculator.normalize(it.orderTracking) }
 
             allUnpackedOrders = shipments

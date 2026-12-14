@@ -5,6 +5,7 @@ import android.util.Base64
 import android.util.Log
 import com.google.firebase.firestore.FieldPath
 import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import com.ocr.fastscan.data.model.BoxEntry
@@ -241,6 +242,34 @@ class FirebaseManager(context: Context) {
             Log.e("FirebaseManager", "Ошибка получения box_entries", e)
             emptyList()
         }
+    }
+
+    suspend fun getBoxEntriesForTrackings(trackings: Collection<String>): List<BoxEntry> {
+        val rawTrackings = trackings.asSequence()
+            .filter(String::isNotBlank)
+            .toList()
+        val queryTrackings = (rawTrackings + rawTrackings.map(String::trim) + rawTrackings.map(::normalizeTracking))
+            .filter(String::isNotBlank)
+            .distinct()
+        if (queryTrackings.isEmpty()) return emptyList()
+
+        val scoped = queryBoxEntriesForTrackings(boxEntriesCollection, queryTrackings)
+        val legacy = if (currentWarehouseId() == DEFAULT_WAREHOUSE_ID) {
+            queryBoxEntriesForTrackings(db.collection("box_entries"), queryTrackings)
+        } else {
+            emptyList()
+        }
+        return (scoped + legacy).distinctBy { normalizeTracking(it.orderTracking) }
+    }
+
+    private suspend fun queryBoxEntriesForTrackings(
+        collection: CollectionReference,
+        trackings: List<String>
+    ): List<BoxEntry> = trackings.chunked(FIRESTORE_QUERY_VALUE_LIMIT).flatMap { chunk ->
+        collection.whereIn("orderTracking", chunk)
+            .get()
+            .await()
+            .toObjects(BoxEntry::class.java)
     }
 
     // Получить заказы (shipments) после определённой даты
