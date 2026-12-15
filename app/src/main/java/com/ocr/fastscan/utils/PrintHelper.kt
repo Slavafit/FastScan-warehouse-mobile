@@ -89,7 +89,7 @@ class PrintHelper(private val activity: Activity) {
         val appLabel = getAppLabel()
         val appVersion = getAppVersion()
         val developer = context.getString(R.string.developer_title)
-        val weightWarning = buildWeightWarning(grossWeight, 740)
+        val weightWarning = buildWeightWarning(grossWeight, 760)
         val warehouseIdentity = WarehousePrintIdentityResolver.resolve(getWarehouseCountryCode())
         
         val zpl = """
@@ -107,13 +107,14 @@ class PrintHelper(private val activity: Activity) {
             ^FO80,440^FD${warehouseIdentity.packedIn}: $dateStr^FS
             ^FO80,480^GB600,3,3^FS
             ^FO80,510^A0N,120,120^FD$partialName^FS
-            ^CF0,32
+            ^CF0,38
             ^FO60,640^FB680,1,0,L,0^FDGross weight: $grossWeight kg^FS
-            ^FO60,684^FB680,1,0,L,0^FDVolumetric weight: $volumetricWeight kg^FS
+            ^CF0,32
+            ^FO60,700^FB680,1,0,L,0^FDVolumetric weight: $volumetricWeight kg^FS
             $weightWarning
             ^CF0,50
-            ^FO80,860^FDSizes: ${length}x${width}x$height cm^FS
-            ^FO80,880^BQN,2,10^FDQA$trackingNumber^FS
+            ^FO80,870^FDSizes: ${length}x${width}x$height cm^FS
+            ^FO80,920^BQN,2,8^FDQA$trackingNumber^FS
             ^CF0,28
             ^FO360,1045^FB340,1,0,L,0^FD$appLabel^FS
             ^CF0,24
@@ -211,9 +212,14 @@ class PrintHelper(private val activity: Activity) {
         if (numericWeight <= 25.0) return ""
 
         return """
-            ^FO60,$y^GB680,100,5^FS
-            ^CF0,46
-            ^FO80,${y + 24}^FB640,1,0,C,0^FDWARNING: HEAVY WEIGHT^FS
+            ^FO60,$y^GB680,90,5^FS
+            ^FO92,${y + 5}^GC28,4,B^FS
+            ^FO80,${y + 31}^GC48,5,B^FS
+            ^FO96,${y + 21}^GB16,14,14,B^FS
+            ^CF0,18
+            ^FO82,${y + 43}^FB44,1,0,C,0^FD25+^FS
+            ^CF0,38
+            ^FO150,${y + 24}^FB560,1,0,C,0^FDWARNING: HEAVY WEIGHT^FS
         """.trimIndent()
     }
 
