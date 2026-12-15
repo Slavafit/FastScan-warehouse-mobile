@@ -214,10 +214,10 @@ class PrintHelper(private val activity: Activity) {
         return """
             ^FO60,$y^GB680,90,5^FS
             ^FO110,${y + 1}^GC30,5,B^FS
-            ^FO110,${y + 27}^GB30,5,5,B^FS
+            ^FO91,${y + 27}^GB70,5,5,B^FS
             ^FO78,${y + 77}^GB94,5,5,B^FS
-            ^FO78,${y + 27}^GD32,50,5,B,L^FS
-            ^FO140,${y + 27}^GD32,50,5,B,R^FS
+            ^FO78,${y + 27}^GD13,50,5,B,L^FS
+            ^FO161,${y + 27}^GD13,50,5,B,R^FS
             ^CF0,40
             ^FO80,${y + 43}^FB90,1,0,C,0^FD25+^FS
             ^CF0,38
