@@ -112,8 +112,8 @@ class PrintHelper(private val activity: Activity) {
             ^CF0,32
             ^FO60,700^FB680,1,0,L,0^FDVolumetric weight: $volumetricWeight kg^FS
             $weightWarning
-            ^CF0,32
-            ^FO420,870^FB360,1,0,L,0^FDSizes: ${length}x${width}x$height cm^FS
+            ^CF0,50
+            ^FO80,870^FDSizes: ${length}x${width}x$height cm^FS
             ^FO80,880^BQN,2,10^FDQA$trackingNumber^FS
             ^CF0,28
             ^FO360,1045^FB340,1,0,L,0^FD$appLabel^FS
