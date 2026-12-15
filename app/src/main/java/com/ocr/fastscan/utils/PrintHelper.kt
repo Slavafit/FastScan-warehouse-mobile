@@ -114,7 +114,7 @@ class PrintHelper(private val activity: Activity) {
             $weightWarning
             ^CF0,50
             ^FO80,870^FDSizes: ${length}x${width}x$height cm^FS
-            ^FO80,920^BQN,2,8^FDQA$trackingNumber^FS
+            ^FO420,850^BQN,2,10^FDQA$trackingNumber^FS
             ^CF0,28
             ^FO360,1045^FB340,1,0,L,0^FD$appLabel^FS
             ^CF0,24
@@ -213,11 +213,13 @@ class PrintHelper(private val activity: Activity) {
 
         return """
             ^FO60,$y^GB680,90,5^FS
-            ^FO92,${y + 5}^GC28,4,B^FS
-            ^FO80,${y + 31}^GC48,5,B^FS
-            ^FO96,${y + 21}^GB16,14,14,B^FS
-            ^CF0,18
-            ^FO82,${y + 43}^FB44,1,0,C,0^FD25+^FS
+            ^FO96,${y + 5}^GC24,4,B^FS
+            ^FO96,${y + 25}^GB36,4,4,B^FS
+            ^FO86,${y + 65}^GB36,4,4,B^FS
+            ^FO86,${y + 29}^GD10,38,4,B,R^FS
+            ^FO122,${y + 29}^GD10,38,4,B,R^FS
+            ^CF0,17
+            ^FO83,${y + 42}^FB40,1,0,C,0^FD25+^FS
             ^CF0,38
             ^FO150,${y + 24}^FB560,1,0,C,0^FDWARNING: HEAVY WEIGHT^FS
         """.trimIndent()
