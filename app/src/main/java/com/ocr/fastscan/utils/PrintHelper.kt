@@ -213,13 +213,19 @@ class PrintHelper(private val activity: Activity) {
 
         return """
             ^FO60,$y^GB680,90,5^FS
-            ^FO96,${y + 5}^GC24,4,B^FS
-            ^FO96,${y + 25}^GB36,4,4,B^FS
-            ^FO86,${y + 65}^GB36,4,4,B^FS
-            ^FO86,${y + 29}^GD10,38,4,B,R^FS
-            ^FO122,${y + 29}^GD10,38,4,B,R^FS
-            ^CF0,17
-            ^FO83,${y + 42}^FB40,1,0,C,0^FD25+^FS
+            ^FO105,${y + 4}^GC24,5,B^FS
+            ^FO101,${y + 28}^GB32,6,6,B^FS
+            ^FO97,${y + 34}^GB40,6,6,B^FS
+            ^FO93,${y + 40}^GB48,6,6,B^FS
+            ^FO89,${y + 46}^GB56,6,6,B^FS
+            ^FO85,${y + 52}^GB64,6,6,B^FS
+            ^FO83,${y + 58}^GB68,6,6,B^FS
+            ^FO83,${y + 64}^GB68,6,6,B^FS
+            ^FO85,${y + 70}^GB64,6,6,B^FS
+            ^FO87,${y + 76}^GB60,6,6,B^FS
+            ^FO89,${y + 82}^GB56,6,6,B^FS
+            ^CF0,18
+            ^FO92,${y + 48}^FR^FB50,1,0,C,0^FD25+^FS
             ^CF0,38
             ^FO150,${y + 24}^FB560,1,0,C,0^FDWARNING: HEAVY WEIGHT^FS
         """.trimIndent()
