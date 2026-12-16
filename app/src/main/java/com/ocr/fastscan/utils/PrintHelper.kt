@@ -89,7 +89,7 @@ class PrintHelper(private val activity: Activity) {
         val appLabel = getAppLabel()
         val appVersion = getAppVersion()
         val developer = context.getString(R.string.developer_title)
-        val weightWarning = buildWeightWarning(grossWeight, 760)
+        val weightWarning = buildWeightWarning(grossWeight, 710)
         val warehouseIdentity = WarehousePrintIdentityResolver.resolve(getWarehouseCountryCode())
         
         val zpl = """
@@ -101,25 +101,25 @@ class PrintHelper(private val activity: Activity) {
             ^FO80,40^FD${warehouseIdentity.header}^FS
             ^BY3,3,120
             ^FO80,110^BCN,120,Y,N,N^FD$trackingNumber^FS
-            ^FO80,330^A0N,80,80^FD$last4^FS
-            ^FO80,420^GB600,3,3^FS
+            ^FO80,280^A0N,80,80^FD$last4^FS
+            ^FO80,370^GB600,3,3^FS
             ^CF0,30
-            ^FO80,440^FD${warehouseIdentity.packedIn}: $dateStr^FS
-            ^FO80,480^GB600,3,3^FS
-            ^FO80,510^A0N,120,120^FD$partialName^FS
+            ^FO80,390^FD${warehouseIdentity.packedIn}: $dateStr^FS
+            ^FO80,430^GB600,3,3^FS
+            ^FO80,460^A0N,120,120^FD$partialName^FS
             ^CF0,38
-            ^FO60,640^FB680,1,0,L,0^FDGross weight: $grossWeight kg^FS
+            ^FO60,590^FB680,1,0,L,0^FDGross weight: $grossWeight kg^FS
             ^CF0,32
-            ^FO60,700^FB680,1,0,L,0^FDVolumetric weight: $volumetricWeight kg^FS
+            ^FO60,650^FB680,1,0,L,0^FDVolumetric weight: $volumetricWeight kg^FS
             $weightWarning
-            ^CF0,32
-            ^FO420,870^FB360,1,0,L,0^FDSizes: ${length}x${width}x$height cm^FS
-            ^FO80,880^BQN,2,10^FDQA$trackingNumber^FS
+            ^CF0,50
+            ^FO80,810^FDSizes: ${length}x${width}x$height cm^FS
+            ^FO420,870^BQN,2,10^FDQA$trackingNumber^FS
             ^CF0,28
-            ^FO360,1045^FB340,1,0,L,0^FD$appLabel^FS
+            ^FO80,995^FB340,1,0,L,0^FD$appLabel^FS
             ^CF0,24
-            ^FO360,1085^FB340,1,0,L,0^FDVersion $appVersion^FS
-            ^FO360,1120^FB340,1,0,L,0^FDDev: $developer^FS
+            ^FO80,1035^FB340,1,0,L,0^FDVersion $appVersion^FS
+            ^FO80,1070^FB340,1,0,L,0^FDDev: $developer^FS
             ^PQ2
             ^XZ
         """.trimIndent()
@@ -213,13 +213,18 @@ class PrintHelper(private val activity: Activity) {
 
         return """
             ^FO60,$y^GB680,90,5^FS
-            ^FO110,${y + 1}^GC30,5,B^FS
-            ^FO91,${y + 27}^GB70,5,5,B^FS
-            ^FO78,${y + 77}^GB94,5,5,B^FS
-            ^FO78,${y + 27}^GD13,50,5,B,L^FS
-            ^FO161,${y + 27}^GD13,50,5,B,R^FS
-            ^CF0,40
-            ^FO80,${y + 43}^FB90,1,0,C,0^FD25+^FS
+            ^FO105,${y + 4}^GC24,4,B^FS
+            ^FO101,${y + 28}^GB32,6,6,B^FS
+            ^FO97,${y + 34}^GB40,6,6,B^FS
+            ^FO93,${y + 40}^GB48,6,6,B^FS
+            ^FO89,${y + 46}^GB56,6,6,B^FS
+            ^FO85,${y + 52}^GB64,6,6,B^FS
+            ^FO83,${y + 58}^GB68,6,6,B^FS
+            ^FO83,${y + 64}^GB68,6,6,B^FS
+            ^FO85,${y + 70}^GB64,6,6,B^FS
+            ^FO87,${y + 76}^GB60,6,6,B^FS
+            ^CF0,26
+            ^FO92,${y + 46}^FR^FB50,1,0,C,0^FD25+^FS
             ^CF0,38
             ^FO200,${y + 24}^FB530,1,0,C,0^FDWARNING: HEAVY WEIGHT^FS
         """.trimIndent()
