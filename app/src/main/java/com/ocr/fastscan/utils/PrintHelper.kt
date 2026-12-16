@@ -112,8 +112,8 @@ class PrintHelper(private val activity: Activity) {
             ^CF0,32
             ^FO60,700^FB680,1,0,L,0^FDVolumetric weight: $volumetricWeight kg^FS
             $weightWarning
-            ^CF0,32
-            ^FO420,870^FB360,1,0,L,0^FDSizes: ${length}x${width}x$height cm^FS
+            ^CF0,50
+            ^FO80,860^FDSizes: ${length}x${width}x$height cm^FS
             ^FO80,880^BQN,2,10^FDQA$trackingNumber^FS
             ^CF0,28
             ^FO360,1045^FB340,1,0,L,0^FD$appLabel^FS
@@ -213,15 +213,8 @@ class PrintHelper(private val activity: Activity) {
 
         return """
             ^FO60,$y^GB680,90,5^FS
-            ^FO110,${y + 1}^GC30,5,B^FS
-            ^FO91,${y + 27}^GB70,5,5,B^FS
-            ^FO78,${y + 77}^GB94,5,5,B^FS
-            ^FO78,${y + 27}^GD13,50,5,B,L^FS
-            ^FO161,${y + 27}^GD13,50,5,B,R^FS
-            ^CF0,40
-            ^FO80,${y + 43}^FB90,1,0,C,0^FD25+^FS
             ^CF0,38
-            ^FO200,${y + 24}^FB530,1,0,C,0^FDWARNING: HEAVY WEIGHT^FS
+            ^FO80,${y + 24}^FB640,1,0,C,0^FDWARNING: HEAVY WEIGHT^FS
         """.trimIndent()
     }
 
