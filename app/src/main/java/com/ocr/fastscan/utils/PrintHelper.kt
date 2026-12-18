@@ -114,12 +114,12 @@ class PrintHelper(private val activity: Activity) {
             $weightWarning
             ^CF0,50
             ^FO80,810^FDSizes: ${length}x${width}x$height cm^FS
-            ^FO420,870^BQN,2,10^FDQA$trackingNumber^FS
+            ^FO80,870^BQN,2,10^FDQA$trackingNumber^FS
             ^CF0,28
-            ^FO80,995^FB340,1,0,L,0^FD$appLabel^FS
+            ^FO360,995^FB340,1,0,L,0^FD$appLabel^FS
             ^CF0,24
-            ^FO80,1035^FB340,1,0,L,0^FDVersion $appVersion^FS
-            ^FO80,1070^FB340,1,0,L,0^FDDev: $developer^FS
+            ^FO360,1035^FB340,1,0,L,0^FDVersion $appVersion^FS
+            ^FO360,1070^FB340,1,0,L,0^FDDev: $developer^FS
             ^PQ2
             ^XZ
         """.trimIndent()
