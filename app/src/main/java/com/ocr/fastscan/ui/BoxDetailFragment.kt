@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -11,6 +12,8 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.firebase.Timestamp
@@ -107,6 +110,7 @@ class BoxDetailFragment : BaseFragment() {
 
         setupClickListeners()
         setupSizeListeners()
+        setupInputScrolling()
 
         loadBoxInfo()
         loadOrdersInBox()
@@ -147,6 +151,55 @@ class BoxDetailFragment : BaseFragment() {
         binding.btnBack.setOnClickListener {
             parentFragmentManager.popBackStack()
         }
+    }
+
+    private fun setupInputScrolling() {
+        val scrollView = binding.scrollBoxDetail
+        val initialBottomPadding = scrollView.paddingBottom
+        var imeVisible = false
+
+        ViewCompat.setOnApplyWindowInsetsListener(scrollView) { view, insets ->
+            val isImeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
+            val imeBottom = if (isImeVisible) {
+                insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            } else {
+                0
+            }
+            val bottomPadding = maxOf(initialBottomPadding, imeBottom)
+            if (view.paddingBottom != bottomPadding) {
+                view.setPadding(view.paddingLeft, view.paddingTop, view.paddingRight, bottomPadding)
+            }
+
+            if (isImeVisible && !imeVisible) {
+                view.postDelayed({
+                    val focusedView = view.findFocus()
+                    if (focusedView != null) {
+                        focusedView.requestRectangleOnScreen(
+                            Rect(0, 0, focusedView.width, focusedView.height),
+                            true
+                        )
+                    }
+                }, 200)
+            }
+            imeVisible = isImeVisible
+            insets
+        }
+
+        listOf(binding.etLength, binding.etWidth, binding.etHeight, binding.etBoxTareWeight, binding.etGrossWeight)
+            .forEach { input ->
+                input.setOnFocusChangeListener { focusedView, hasFocus ->
+                    if (hasFocus) {
+                        focusedView.postDelayed({
+                            focusedView.requestRectangleOnScreen(
+                                Rect(0, 0, focusedView.width, focusedView.height),
+                                true
+                            )
+                        }, 200)
+                    }
+                }
+            }
+
+        ViewCompat.requestApplyInsets(scrollView)
     }
 
     private fun showBoxContents() {
