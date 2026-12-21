@@ -88,7 +88,6 @@ class PrintHelper(private val activity: Activity) {
         val heightDots = getPrinterHeight() * 8
         val dateStr = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault()).format(Date())
         val appLabel = getAppLabel()
-        val footerLocation = context.getString(R.string.label_footer_location)
         val appVersion = getAppVersion()
         val developer = context.getString(R.string.developer_title)
         val weightWarning = buildWeightWarning(grossWeight, 710)
@@ -119,11 +118,9 @@ class PrintHelper(private val activity: Activity) {
             ^FO80,870^BQN,2,10^FDQA$trackingNumber^FS
             ^CF0,28
             ^FO360,995^FB340,1,0,L,0^FD$appLabel^FS
-            ^CF0,22
-            ^FO360,1027^FB340,1,0,L,0^FD$footerLocation^FS
             ^CF0,24
-            ^FO360,1057^FB340,1,0,L,0^FDVersion $appVersion^FS
-            ^FO360,1087^FB340,1,0,L,0^FDDev: $developer^FS
+            ^FO360,1035^FB340,1,0,L,0^FDVersion $appVersion^FS
+            ^FO360,1070^FB340,1,0,L,0^FDDev: $developer^FS
             ^PQ2
             ^XZ
         """.trimIndent()
