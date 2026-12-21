@@ -23,8 +23,8 @@ android {
         applicationId "com.slavafit.fastscan"
         minSdk 24
         targetSdk 36
-        versionCode 127
-        versionName "4.58"
+        versionCode 128
+        versionName "4.59"
     }
 
     bundle {

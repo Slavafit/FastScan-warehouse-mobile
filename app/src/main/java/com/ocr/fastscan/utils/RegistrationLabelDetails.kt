@@ -13,7 +13,8 @@ internal object RegistrationLabelDetails {
         length: Int?,
         width: Int?,
         height: Int?,
-        appLabel: String
+        footerText: String,
+        orderNumber: String? = null
     ): String = buildString {
         val compact = heightDots < 840
         val margin = minOf(80, widthDots / 8)
@@ -29,6 +30,9 @@ internal object RegistrationLabelDetails {
         append("^FO$margin,$nameY^FB$contentWidth,2,0,L,0^FDClient name: ${safeField(clientName)}^FS\n")
 
         val rows = buildList {
+            orderNumber?.trim()?.takeIf(String::isNotEmpty)?.let {
+                add("Order number: ${safeField(it)}")
+            }
             grossWeight?.takeIf { it.isFinite() && it > 0.0 }?.let {
                 add("Gross weight: ${formatKg(it)} kg")
             }
@@ -48,7 +52,7 @@ internal object RegistrationLabelDetails {
         val rowsBottom = if (rows.isEmpty()) nameY + (if (compact) 46 else 70)
             else weightY + (rows.size - 1) * step + weightFont
         if (footerY >= rowsBottom + 6) {
-            append("^CF0,$footerFont\n^FO$margin,$footerY^FB$contentWidth,1,0,C,0^FD${safeField(appLabel)}^FS")
+            append("^CF0,$footerFont\n^FO$margin,$footerY^FB$contentWidth,1,0,C,0^FD${safeField(footerText)}^FS")
         }
     }
 

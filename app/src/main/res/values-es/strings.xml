@@ -4,6 +4,7 @@
     <string name="language">Idioma</string>
     <string name="language_summary">idioma de app</string>
     <string name="app_name">FastScan Pro</string>
+    <string name="label_footer_location">Málaga, Costa del Sol</string>
     <string name="settings">Configuración</string>
     <string name="server_settings">💻⚙️ Configuración del servidor</string>
     <string name="save_and_exit">Guardar y salir</string>
