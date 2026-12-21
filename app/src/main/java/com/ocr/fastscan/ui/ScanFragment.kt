@@ -526,12 +526,14 @@ class ScanFragment : BaseFragment() {
 
         if (track.isEmpty() || !kg.startsWith("KG") || weightStr.isEmpty() || currentReceiverGuid == null) {
             StatusToast.warning(requireContext(), getString(R.string.input_all_fields))
+            soundManager.playWarning()
             return
         }
 
         val grossWeight = RegistrationWeight.parseGross(weightStr)
         if (grossWeight == null) {
             StatusToast.warning(requireContext(), getString(R.string.input_weight))
+            soundManager.playWarning()
             return
         }
 
