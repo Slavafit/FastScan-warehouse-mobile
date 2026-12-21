@@ -29,7 +29,8 @@ class PrintHelper(private val activity: Activity) {
         length: Int? = null,
         width: Int? = null,
         height: Int? = null,
-        volumetricWeight: Double? = null
+        volumetricWeight: Double? = null,
+        orderNumber: String? = null
     ) {
         val printerIp = getPrinterIp()
         if (printerIp.isEmpty()) {
@@ -43,7 +44,7 @@ class PrintHelper(private val activity: Activity) {
         val dividerY = 410
         val details = RegistrationLabelDetails.build(
             widthDots, heightDots, clientCode, client, grossWeight, volumetricWeight, length, width, height,
-            getAppLabel()
+            context.getString(R.string.label_footer_location), orderNumber
         )
         val headerY = 10
         val warehouseIdentity = WarehousePrintIdentityResolver.resolve(getWarehouseCountryCode())
@@ -86,7 +87,7 @@ class PrintHelper(private val activity: Activity) {
         val widthDots = getPrinterWidth() * 8
         val heightDots = getPrinterHeight() * 8
         val dateStr = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault()).format(Date())
-        val appLabel = getAppLabel()
+        val footerLocation = context.getString(R.string.label_footer_location)
         val appVersion = getAppVersion()
         val developer = context.getString(R.string.developer_title)
         val weightWarning = buildWeightWarning(grossWeight, 710)
@@ -116,7 +117,7 @@ class PrintHelper(private val activity: Activity) {
             ^FO80,810^FDSizes: ${length}x${width}x$height cm^FS
             ^FO80,870^BQN,2,10^FDQA$trackingNumber^FS
             ^CF0,28
-            ^FO360,995^FB340,1,0,L,0^FD$appLabel^FS
+            ^FO360,995^FB340,1,0,L,0^FD$footerLocation^FS
             ^CF0,24
             ^FO360,1035^FB340,1,0,L,0^FDVersion $appVersion^FS
             ^FO360,1070^FB340,1,0,L,0^FDDev: $developer^FS
@@ -185,10 +186,6 @@ class PrintHelper(private val activity: Activity) {
             LicenseChecker.PREF_COUNTRY_CODE,
             LicenseChecker.DEFAULT_COUNTRY_CODE
         ).orEmpty()
-    }
-
-    private fun getAppLabel(): String {
-        return context.packageManager.getApplicationLabel(context.applicationInfo).toString()
     }
 
     private fun getAppVersion(): String {

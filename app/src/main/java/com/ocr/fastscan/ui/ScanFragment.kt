@@ -614,7 +614,8 @@ class ScanFragment : BaseFragment() {
             currentLength,
             currentWidth,
             currentHeight,
-            currentVolumetricWeight
+            currentVolumetricWeight,
+            orderNumber = scannedOrderNumber
         )
     }
 
@@ -629,7 +630,8 @@ class ScanFragment : BaseFragment() {
             req.length,
             req.width,
             req.height,
-            req.volumetricWeight
+            req.volumetricWeight,
+            orderNumber = RegistrationDescription.extractOrderNumber(req.stockComment)
         )
         shouldAutoPrintGeneratedLabel = false
     }
