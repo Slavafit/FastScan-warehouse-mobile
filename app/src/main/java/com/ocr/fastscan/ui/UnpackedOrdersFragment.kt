@@ -58,7 +58,6 @@ class UnpackedOrdersFragment : BaseFragment() {
         binding.chipToday.setOnClickListener { loadUnpackedOrders(1) }
         binding.chip3Days.setOnClickListener { loadUnpackedOrders(3) }
         binding.chipWeek.setOnClickListener { loadUnpackedOrders(7) }
-        binding.chipAll.setOnClickListener { loadUnpackedOrders(0) }
 
         binding.btnRefresh.setOnClickListener { loadUnpackedOrders(selectedDays) }
         binding.btnShareReport.setOnClickListener { shareReport() }
@@ -81,14 +80,17 @@ class UnpackedOrdersFragment : BaseFragment() {
                     null
                 }
 
+                val clientCode = ReportsCalculator.clientCodeQuery(
+                    currentBinding.etSearch.text?.toString().orEmpty()
+                )
                 val shipments = withContext(Dispatchers.IO) {
-                    if (cutoffDate != null) firebaseManager.getShipmentsAfter(cutoffDate)
-                    else firebaseManager.getAllShipments()
+                    if (clientCode != null) firebaseManager.getShipmentsForClientCode(clientCode)
+                    else cutoffDate?.let { firebaseManager.getShipmentsAfter(it) }
+                        ?: firebaseManager.getAllShipments()
                 }
 
                 val boxEntries = withContext(Dispatchers.IO) {
-                    if (cutoffDate != null) firebaseManager.getBoxEntriesAfter(cutoffDate)
-                    else firebaseManager.getAllBoxEntries()
+                    firebaseManager.getBoxEntriesForTrackings(shipments.map { it.trackingNumber })
                 }
 
                 val processedOrders = withContext(Dispatchers.Default) {
