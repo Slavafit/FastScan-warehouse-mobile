@@ -31,6 +31,11 @@ internal data class VolumetricWeightTotal(
 )
 
 internal object ReportsCalculator {
+    fun clientCodeQuery(value: String): String? {
+        val normalized = normalize(value)
+        return normalized.takeIf { it.matches(Regex("KG[0-9]+")) }
+    }
+
     fun volumetricTotal(weights: Iterable<Double?>): VolumetricWeightTotal {
         var kilograms = 0.0
         var known = 0

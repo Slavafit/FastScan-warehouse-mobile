@@ -86,7 +86,6 @@ class ReportsFragment : BaseFragment() {
         binding.chipUnpackedToday.setOnClickListener { selectedUnpackedDays = 1 }
         binding.chipUnpacked3Days.setOnClickListener { selectedUnpackedDays = 3 }
         binding.chipUnpackedWeek.setOnClickListener { selectedUnpackedDays = 7 }
-        binding.chipUnpackedAll.setOnClickListener { selectedUnpackedDays = 0 }
         binding.btnRefreshUnpacked.setOnClickListener { loadUnpackedOrders(selectedUnpackedDays) }
         binding.btnShareUnpackedReport.setOnClickListener {
             shareReport(buildUnpackedReport(unpackedAdapter.currentList))
@@ -98,6 +97,9 @@ class ReportsFragment : BaseFragment() {
 
     private fun loadUnpackedOrders(days: Int) {
         launchReportJob {
+            val clientCode = ReportsCalculator.clientCodeQuery(
+                _binding?.etUnpackedSearch?.text?.toString().orEmpty()
+            )
             val cutoffDate = if (days > 0) {
                 Calendar.getInstance().apply {
                     set(Calendar.HOUR_OF_DAY, 0)
@@ -109,8 +111,12 @@ class ReportsFragment : BaseFragment() {
             } else {
                 null
             }
-            val shipments = cutoffDate?.let { firebaseManager.getShipmentsAfter(it) }
-                ?: firebaseManager.getAllShipments()
+            val shipments = if (clientCode != null) {
+                firebaseManager.getShipmentsForClientCode(clientCode)
+            } else {
+                cutoffDate?.let { firebaseManager.getShipmentsAfter(it) }
+                    ?: firebaseManager.getAllShipments()
+            }
             val packedTrackings = firebaseManager.getBoxEntriesForTrackings(
                 shipments.map { it.trackingNumber }
             )
@@ -593,7 +599,6 @@ class ReportsFragment : BaseFragment() {
         activeBinding.chipUnpackedToday.isEnabled = !loading
         activeBinding.chipUnpacked3Days.isEnabled = !loading
         activeBinding.chipUnpackedWeek.isEnabled = !loading
-        activeBinding.chipUnpackedAll.isEnabled = !loading
     }
 
     override fun onDestroyView() {

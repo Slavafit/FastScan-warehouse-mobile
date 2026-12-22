@@ -230,6 +230,30 @@ class FirebaseManager(context: Context) {
         }
     }
 
+    suspend fun getShipmentsForClientCode(clientCode: String): List<FirestoreShipment> {
+        val normalizedCode = clientCode.trim().uppercase(Locale.ROOT)
+        if (normalizedCode.isBlank()) return emptyList()
+
+        return try {
+            val scoped = shipmentsCollection
+                .whereEqualTo("clientCode", normalizedCode)
+                .get()
+                .await()
+                .toObjects(FirestoreShipment::class.java)
+            val legacy = if (currentWarehouseId() == DEFAULT_WAREHOUSE_ID) {
+                db.collection("shipments")
+                    .whereEqualTo("clientCode", normalizedCode)
+                    .get()
+                    .await()
+                    .toObjects(FirestoreShipment::class.java)
+            } else emptyList()
+            (scoped + legacy).distinctBy { normalizeTracking(it.trackingNumber) }
+        } catch (e: Exception) {
+            Log.e("FirebaseManager", "Error loading shipments for client code", e)
+            emptyList()
+        }
+    }
+
     // Получить ВСЕ записи об упаковке в коробки
     suspend fun getAllBoxEntries(): List<BoxEntry> {
         return try {
