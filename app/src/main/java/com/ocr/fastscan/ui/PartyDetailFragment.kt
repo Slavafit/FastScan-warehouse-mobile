@@ -11,12 +11,14 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.text.InputType
 import androidx.core.content.FileProvider
+import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ocr.fastscan.R
 import com.ocr.fastscan.data.model.*
 import com.ocr.fastscan.databinding.DialogSelectBoxBinding
 import com.ocr.fastscan.databinding.FragmentPartyDetailBinding
 import com.ocr.fastscan.utils.FirebaseManager
+import com.ocr.fastscan.utils.LicenseChecker
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -116,7 +118,7 @@ class PartyDetailFragment : BaseFragment() {
                     val boxes = response.body().orEmpty()
                     currentBoxes = boxes
                     boxesAdapter.submitList(boxes)
-                    binding.tvInfo.text = getString(R.string.party_detail_info, "BMG", boxes.size)
+                    binding.tvInfo.text = getString(R.string.party_detail_info, warehouseLabel(), boxes.size)
 
                     val totalWeight = boxes.sumOf { it.gross_weight }
                     val boxVolume = ReportsCalculator.volumetricTotal(boxes.map { it.v_weight.takeIf { weight -> weight > 0.0 } })
@@ -244,7 +246,7 @@ class PartyDetailFragment : BaseFragment() {
                     val boxes = response.body() ?: emptyList()
                     currentBoxes = boxes
                     boxesAdapter.submitList(boxes)
-                    currentBinding.tvInfo.text = getString(R.string.party_detail_info, "BMG", boxes.size)
+                    currentBinding.tvInfo.text = getString(R.string.party_detail_info, warehouseLabel(), boxes.size)
 
                     Log.d("PartyDetail", "Loaded ${boxes.size} boxes for report")
                 }
@@ -255,6 +257,17 @@ class PartyDetailFragment : BaseFragment() {
             } finally {
                 _binding?.progressBar?.visibility = View.GONE
             }
+        }
+    }
+
+    private fun warehouseLabel(): String {
+        val countryCode = PreferenceManager.getDefaultSharedPreferences(requireContext())
+            .getString(LicenseChecker.PREF_COUNTRY_CODE, LicenseChecker.DEFAULT_COUNTRY_CODE)
+            .orEmpty()
+            .uppercase(Locale.ROOT)
+        return when (countryCode) {
+            "US" -> "USA"
+            else -> "ES main"
         }
     }
 
